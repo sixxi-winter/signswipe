@@ -156,11 +156,10 @@
     .card-front, .card-back { position: absolute; inset: 0; display: flex; flex-direction: column; transition: opacity 200ms ease, transform 220ms ease; backface-visibility: hidden; }
     .card-front { background: var(--panel); }
     .card-back { padding: 20px; opacity: 0; background: linear-gradient(158deg, #fbfcfd, #eaf0f5); transform: rotateY(-92deg); }
-    .card-photo { position: relative; height: 300px; overflow: hidden; background: #c2ccd8; }
-    .card-photo img { width: 100%; height: 100%; object-fit: cover; pointer-events: none; }
-    .photo-shade { position: absolute; inset: 42% 0 0; background: linear-gradient(180deg, transparent, rgba(4,16,30,.75)); }
+    .card-photo { position: relative; height: 300px; flex-shrink: 0; overflow: hidden; background: #edf0f3; }
+    .card-photo img { width: 100%; height: 100%; object-fit: contain; pointer-events: none; }
+    .photo-shade { position: absolute; inset: 0; background: linear-gradient(180deg, rgba(4,16,30,.08), rgba(4,16,30,.5)); }
     .category-tag { position: absolute; top: 16px; left: 16px; padding: 7px 10px; border-radius: 999px; color: #fff; background: rgba(7,20,36,.62); box-shadow: 0 2px 8px rgba(0,0,0,.15); font-size: 11px; font-weight: 900; letter-spacing: .1em; }
-    .photo-word { position: absolute; right: 16px; bottom: 18px; left: 16px; color: #fff; font-size: 40px; font-weight: 900; letter-spacing: -.08em; line-height: 1; text-shadow: 0 2px 18px rgba(0,0,0,.36); }
     .card-copy { display: grid; grid-template-columns: 1fr auto; gap: 10px; padding: 17px 18px 15px; }
     .card-copy h2 { margin: 0; color: var(--navy); font-size: 17px; letter-spacing: -.04em; }
     .card-copy p { margin: 5px 0 0; color: var(--muted); font-size: 13px; line-height: 1.35; }
@@ -173,11 +172,13 @@
 
     .back-close { align-self: flex-start; margin: -6px 0 9px -7px; padding: 10px 7px; border: 0; color: var(--navy); background: none; font-size: 12px; font-weight: 850; }
     .back-preview { height: 128px; overflow: hidden; border-radius: 17px; background: #b8c3cf; }
-    .back-preview img { width: 100%; height: 100%; object-fit: cover; opacity: .7; }
+    .back-preview img { width: 100%; height: 100%; object-fit: contain; }
     .meaning-block { padding: 17px 1px 0; }
     .meaning-block .korean { display: block; color: var(--navy); font-size: 28px; font-weight: 900; letter-spacing: -.065em; }
     .meaning-block .meaning { display: block; margin-top: 4px; color: var(--ink); font-size: 22px; font-weight: 850; letter-spacing: -.03em; }
     .meaning-block .context { margin: 10px 0 0; color: var(--muted); font-size: 13px; line-height: 1.4; }
+    .travel-clue { display: block; margin-top: 8px; color: var(--navy); font-size: 12px; font-weight: 800; line-height: 1.4; }
+    .travel-clue b { margin-right: 4px; color: var(--green); font-size: 10px; letter-spacing: .08em; text-transform: uppercase; }
     .audio-row { display: flex; gap: 12px; align-items: center; margin-top: 16px; }
     .audio-button { display: inline-flex; min-height: 42px; align-items: center; gap: 7px; padding: 0 13px; border: 1px solid rgba(23,54,93,.16); border-radius: 13px; color: var(--navy); background: #fff; font-size: 13px; font-weight: 850; }
     .audio-button.playing { color: #fff; background: var(--navy); }
@@ -304,18 +305,31 @@
       .phone::before { display: none; }
     }
     @media (prefers-reduced-motion: reduce) { *, *::before, *::after { scroll-behavior: auto !important; transition-duration: 1ms !important; animation-duration: 1ms !important; } }
+    .en { display: block; margin-top: 4px; font-size: .78em; font-weight: 400; line-height: 1.4; opacity: .76; letter-spacing: 0; }
+    .card-back { overflow-y: auto; overscroll-behavior: contain; }
+    .back-preview { flex-shrink: 0; height: 95px; }
+    .meaning-block .meaning { font-size: 20px; }
+    .meaning-block .context { font-size: 15px; line-height: 1.5; }
+    .travel-clue { font-size: 13px; line-height: 1.45; }
+    .card-copy { grid-template-columns: 1fr; gap: 5px; }
+    .tap-cue { display: none; }
+    .card-copy h2 { font-size: 19px; }
+    .card-copy p { font-size: 14px; }
+    .action-button .en, .tab .en { margin-top: 1px; font-size: 10px; }
+    .onboard-content { overflow-y: auto; }
+    .onboard-content h1 { font-size: 28px; }
   </style>
 </head>
 <body>
   <main class="prototype-shell">
     <section class="side-note" aria-label="Prototype context">
       <p class="eyebrow">Interactive mobile prototype</p>
-      <h1>Learn Korean from the signs you meet.</h1>
-      <p>A high-fidelity prototype of the discovery, saving, and review loop defined in the PRD and screen specification.</p>
+      <h1>Know where a Korean sign takes you.</h1>
+      <p>SignSwipe helps visitors identify the places and services they actually need while travelling in Korea.</p>
       <ul class="spec-list">
-        <li><b>01</b><span>Swipe right to add a real-world expression to today’s learning.</span></li>
-        <li><b>02</b><span>Tap the card to reveal meaning, pronunciation, and context.</span></li>
-        <li><b>03</b><span>Use Learn and Saved tabs to continue from where you stopped.</span></li>
+        <li><b>01</b><span>See the Korean sign as it appears on a real-world storefront or wayfinding board.</span></li>
+        <li><b>02</b><span>Tap to find out what place it marks, when to use it, and what visual clue to look for.</span></li>
+        <li><b>03</b><span>Save the signs that will help on your own trip.</span></li>
       </ul>
     </section>
 
@@ -329,31 +343,31 @@
                 <div class="brand"><span class="brand-mark" aria-hidden="true">S</span>SignSwipe</div>
                 <span class="progress-label" id="discover-progress">7 of 20</span>
               </header>
-              <div class="feed-meta"><strong>Discover</strong><span class="feed-count">Swipe or use actions</span></div>
+              <div class="feed-meta"><strong>Travel signs</strong><span class="feed-count">What can you do here?</span></div>
               <section class="deck" aria-label="Sign card deck">
                 <div class="ghost-card" aria-hidden="true"></div>
-                <article class="sign-card" id="sign-card" aria-label="Sign learning card. Swipe right to learn, left for not now, or tap to see meaning." role="button">
-                  <div class="stamp skip" aria-hidden="true">NOT NOW</div>
-                  <div class="stamp learn" aria-hidden="true">LEARN</div>
+                <article class="sign-card" id="sign-card" aria-label="Travel sign card. Swipe right to save this place, left to skip, or tap to find out what the sign means." role="button">
+                  <div class="stamp skip" aria-hidden="true">SKIP</div>
+                  <div class="stamp learn" aria-hidden="true">SAVE</div>
                   <div class="card-front">
-                    <div class="card-photo"><img id="card-image" src="assets/signs/restroom-station.png" alt="A public restroom pictogram inside a Seoul transit station"><div class="photo-shade"></div><span class="category-tag" id="card-category">FACILITIES</span><span class="photo-word" id="card-korean">화장실</span></div>
-                    <div class="card-copy"><div><h2 id="card-meaning">Restroom</h2><p id="card-context">Look for this sign in stations and cafés.</p></div><span class="tap-cue">Tap for meaning</span></div>
+                    <div class="card-photo"><img id="card-image" src="assets/signs/gs25-photo.png" alt="GS25 sign above the shop entrance"></div>
+                    <div class="card-copy"><div><h2 id="card-meaning">What kind of place is this?</h2><p id="card-context">Look at the sign. Tap to find out what you can do here.</p></div><span class="tap-cue">Tap: what is here?</span></div>
                   </div>
                   <div class="card-back">
                     <button class="back-close" type="button" id="flip-back">← Back to sign</button>
-                    <div class="back-preview"><img id="back-image" src="assets/signs/restroom-station.png" alt=""></div>
-                    <div class="meaning-block"><span class="korean" id="back-korean">화장실</span><span class="meaning" id="back-meaning">Restroom</span><p class="context" id="back-context">Look for this sign in stations and cafés.</p></div>
+                    <div class="back-preview"><img id="back-image" src="assets/signs/gs25-photo.png" alt=""></div>
+                    <div class="meaning-block"><span class="korean" id="back-korean">편의점</span><span class="meaning" id="back-meaning">Convenience store</span><p class="context" id="back-context">A quick stop for food, drinks and travel basics.</p><span class="travel-clue"><b>Look for</b><span id="back-clue">bright chain logos, often near stations</span></span></div>
                     <div class="audio-row"><button class="audio-button" type="button" id="audio-button" aria-label="Play pronunciation">▶ Play pronunciation</button><span class="romanization" id="romanization">hwa-jang-sil</span></div>
                   </div>
                 </article>
               </section>
               <div class="action-area">
                 <div class="actions">
-                  <button class="action-button skip" type="button" id="skip-button" aria-label="Not now, skip this sign">× <span>Not now</span></button>
-                  <button class="action-button info" type="button" id="info-button" aria-label="Show sign meaning">i</button>
-                  <button class="action-button learn" type="button" id="learn-button" aria-label="Learn this sign">♡ <span>Learn</span></button>
+                  <button class="action-button skip" type="button" id="skip-button" aria-label="Skip this sign">× <span>Skip</span></button>
+                  <button class="action-button info" type="button" id="info-button" aria-label="Show what this sign means">i</button>
+                  <button class="action-button learn" type="button" id="learn-button" aria-label="Save this place for your trip">♡ <span>Save place</span></button>
                 </div>
-                <div class="undo-row"><span id="action-hint">Swipe left or right</span><button class="undo" id="undo-button" type="button" disabled>Undo</button></div>
+                <div class="undo-row"><span id="action-hint">Swipe left to skip, right to save</span><button class="undo" id="undo-button" type="button" disabled>Undo</button></div>
               </div>
             </div>
           </section>
@@ -361,13 +375,13 @@
           <section class="screen" id="learn-screen" aria-label="Today’s learning">
             <div class="page">
               <div class="statusbar"><span>9:41</span><span class="marks">● ● ● ᴡɪꜰɪ ▰</span></div>
-              <div class="page-heading"><h2>Learn</h2><p>Keep a small, useful set of signs fresh.</p></div>
-              <div class="summary-box"><p class="overline">Ready today</p><strong id="ready-count">2 signs</strong><span id="ready-copy">1 new and 1 to review</span></div>
-              <div class="section-title"><h3>Today’s session</h3><button type="button" id="reset-review">Reset demo</button></div>
+              <div class="page-heading"><h2>Recognize</h2><p>Practice what each sign lets you do.</p></div>
+              <div class="summary-box"><p class="overline">Ready today</p><strong id="ready-count">2 signs</strong><span id="ready-copy">Saved places to recognize on your trip</span></div>
+              <div class="section-title"><h3>Quick recognition</h3><button type="button" id="reset-review">Reset demo</button></div>
               <section class="review-card" id="review-card">
-                <img id="review-image" src="assets/signs/restroom-station.png" alt="A public restroom pictogram inside a Seoul transit station">
+                <img id="review-image" src="assets/signs/gs25-photo.png" alt="A public restroom pictogram inside a Seoul transit station">
                 <p class="quiz-korean" id="review-korean">화장실</p>
-                <p class="quiz-prompt">What does this sign mean?</p>
+                <p class="quiz-prompt">What can you do at this sign?</p>
                 <button class="primary-wide" type="button" id="show-answer">Show answer</button>
                 <div class="answer" id="review-answer">Restroom</div>
                 <div class="rating-grid" id="rating-grid" hidden>
@@ -383,9 +397,9 @@
           <section class="screen" id="saved-screen" aria-label="Saved signs">
             <div class="page">
               <div class="statusbar"><span>9:41</span><span class="marks">● ● ● ᴡɪꜰɪ ▰</span></div>
-              <div class="page-heading"><h2>Saved</h2><p>Find a sign you want to revisit.</p></div>
+              <div class="page-heading"><h2>Saved places</h2><p>Keep signs that will help during your trip.</p></div>
               <div class="saved-list" id="saved-list" aria-live="polite"></div>
-              <section class="empty-state" id="saved-empty"><div><div class="empty-symbol" aria-hidden="true">♡</div><h3>Save signs you want to learn</h3><p>Swipe right in Discover and your collection will be here.</p><button class="primary-wide" type="button" data-go="discover">Start swiping</button></div></section>
+              <section class="empty-state" id="saved-empty"><div><div class="empty-symbol" aria-hidden="true">♡</div><h3>Save places for your trip</h3><p>Swipe right in Discover and the signs you need will be here.</p><button class="primary-wide" type="button" data-go="discover">Browse travel signs</button></div></section>
             </div>
           </section>
 
@@ -407,7 +421,7 @@
 
         <nav class="bottom-tabs" aria-label="Main navigation">
           <button class="tab active" type="button" data-go="discover" aria-current="page"><span class="tab-symbol" aria-hidden="true">⌁</span><span>Discover</span></button>
-          <button class="tab" type="button" data-go="learn"><span class="tab-symbol" aria-hidden="true">✓</span><span>Learn</span></button>
+          <button class="tab" type="button" data-go="learn"><span class="tab-symbol" aria-hidden="true">✓</span><span>Recognize</span></button>
           <button class="tab" type="button" data-go="saved"><span class="tab-symbol" aria-hidden="true">♡</span><span>Saved</span></button>
           <button class="tab" type="button" data-go="profile"><span class="tab-symbol" aria-hidden="true">◉</span><span>Profile</span></button>
         </nav>
@@ -415,8 +429,8 @@
         <section class="onboarding" id="onboarding" aria-label="Welcome to SignSwipe">
           <div class="onboard-top"><span class="onboard-logo">SignSwipe</span><span class="step-label" id="onboard-step">Step 1 of 2</span></div>
           <div class="step-line" aria-hidden="true"><span class="active" id="step-one"></span><span id="step-two"></span></div>
-          <div class="onboard-content" id="onboard-one"><h1>Learn Korean from real signs.</h1><p>Swipe through useful signs you’ll see in Korea. Keep the expressions that matter for your trip.</p><div class="onboard-art"><img src="assets/signs/cafe-storefront.png" alt="A small cafe storefront in Seoul"><span class="art-word">카페<br>café</span></div></div>
-          <div class="onboard-content" id="onboard-two" hidden><h1>Where will you use Korean?</h1><p>Choose places you plan to visit. You can always explore every category later.</p><div class="category-grid" id="category-grid"><button class="category-option selected" type="button">Restaurants<span>Menus, cafés, street food</span></button><button class="category-option selected" type="button">Transport<span>Stations and wayfinding</span></button><button class="category-option" type="button">Shopping<span>Markets and labels</span></button><button class="category-option" type="button">Facilities<span>Daily essentials</span></button></div></div>
+          <div class="onboard-content" id="onboard-one"><h1>Read the sign. Know the place.</h1><p>Swipe through signs you are likely to meet in Korea and learn what is behind the door or around the corner.</p><div class="onboard-art"><img src="assets/signs/gs25-photo.png" alt="A Korean street storefront"><span class="art-word">편의점<br>convenience store</span></div></div>
+          <div class="onboard-content" id="onboard-two" hidden><h1>What will you look for?</h1><p>Choose travel situations to shape your first set of signs. You can explore every category later.</p><div class="category-grid" id="category-grid"><button class="category-option selected" type="button">Getting around<span>Subway, exits, maps</span></button><button class="category-option selected" type="button">Essentials<span>Stores, pharmacy, restroom</span></button><button class="category-option" type="button">Eat and drink<span>Restaurants, quick meals, cafés</span></button><button class="category-option" type="button">Travel support<span>Exchange and information</span></button></div></div>
           <div class="onboard-actions"><button class="primary-wide" type="button" id="onboard-next">Continue</button><button class="secondary-wide" type="button" id="onboard-skip">Skip setup</button></div>
         </section>
 
@@ -427,47 +441,171 @@
     </section>
 
     <aside class="side-note" aria-label="Interaction tips">
-      <div class="tip-card"><h2>Try the core interaction</h2><p>Drag the card left or right. At any time, tap it to turn the card over and hear the pronunciation.</p><div class="swipe-key"><div>← Not now</div><div>Learn →</div></div></div>
+      <div class="tip-card"><h2>Try the core interaction</h2><p>Drag left to skip a sign, or right to save it for your trip. Tap to see the place, purpose and visual clue.</p><div class="swipe-key"><div>← Skip</div><div>Save place →</div></div></div>
     </aside>
   </main>
 
   <script>
+    const TYPECAST_PRONUNCIATION_ENDPOINT = 'http://127.0.0.1:8787/api/typecast/pronunciation';
     const signs = [
-      { id: 'restroom', category: 'FACILITIES', korean: '화장실', meaning: 'Restroom', context: 'Look for this sign in stations and cafés.', romanization: 'hwa-jang-sil', image: 'assets/signs/restroom-station.png', alt: 'A public restroom pictogram inside a Seoul transit station' },
-      { id: 'cafe', category: 'RESTAURANTS', korean: '카페', meaning: 'Café', context: 'A common sign for a coffee shop or café.', romanization: 'ka-pe', image: 'assets/signs/cafe-storefront.png', alt: 'A small cafe storefront in Seoul' },
-      { id: 'spicy', category: 'RESTAURANTS', korean: '매운맛', meaning: 'Spicy', context: 'Useful on food menus and market stalls.', romanization: 'mae-un-mat', image: 'assets/signs/market-stall.png', alt: 'A street-food stall in a Seoul market' }
-    ];
+      {
+            "id": "gs25",
+            "korean": "GS25",
+            "spoken": "지에스 이십오",
+            "meaningKo": "편의점",
+            "contextKo": "음료, 간식, 간편식을 살 수 있어요. 여행 중 필요한 물건을 간편하게 구매하는 곳이에요.",
+            "clueKo": "흰색 GS 글자와 청록색 25를 찾아보세요.",
+            "meaning": "Convenience store",
+            "signType": "CONVENIENCE STORE",
+            "context": "Buy drinks, snacks and ready-to-eat meals. A useful stop for everyday travel essentials.",
+            "clue": "Look for the white GS and turquoise 25 on the storefront.",
+            "romanization": "ji-e-seu i-sip-o",
+            "image": "assets/signs/gs25-photo.png",
+            "alt": "GS25 sign above the shop entrance"
+      },
+      {
+            "id": "pharmacy",
+            "korean": "약",
+            "spoken": "약국",
+            "meaningKo": "약국",
+            "contextKo": "약사에게 약에 대해 물어보고 의약품을 살 수 있어요. 방문 전에 영업시간을 확인하세요.",
+            "clueKo": "‘약’ 한 글자만 있어도 약국을 뜻해요. 간판 색은 가게마다 달라요.",
+            "meaning": "Pharmacy",
+            "signType": "PHARMACY",
+            "context": "Ask a pharmacist about medicines. Check the opening hours; this sign does not mean the pharmacy is open all night.",
+            "clue": "The large 약 character is the clue, even without the full word 약국. Sign colours vary.",
+            "romanization": "yak-guk",
+            "image": "assets/signs/pharmacy-photo.png",
+            "alt": "A red projecting sign with the white character 약 above a shop entrance"
+      },
+      {
+            "id": "olive-young",
+            "korean": "OLIVE YOUNG",
+            "spoken": "올리브영",
+            "meaningKo": "화장품·생활용품 매장",
+            "contextKo": "스킨케어, 화장품, 생활용품을 살 수 있어요. 약사 상담이나 의약품이 필요하면 ‘약’ 또는 ‘약국’ 간판을 찾으세요.",
+            "clueKo": "흰색 OLIVE YOUNG 글자와 연두색 O 로고를 찾아보세요.",
+            "meaning": "Beauty & personal care store",
+            "signType": "BEAUTY AND PERSONAL CARE",
+            "context": "Shop for skincare, makeup and personal-care products. For pharmacist advice and medicines, look for 약 or 약국.",
+            "clue": "White OLIVE YOUNG lettering with a lime-green O and red accent.",
+            "romanization": "ol-li-beu-yeong",
+            "image": "assets/signs/olive-young-photo.png",
+            "alt": "OLIVE YOUNG lettering and green logo above the entrance"
+      }
+];
 
     const state = { index: 0, saved: new Set(), lastAction: null, reviewIndex: 0, reviewStarted: false };
     const $ = (selector) => document.querySelector(selector);
     const $$ = (selector) => [...document.querySelectorAll(selector)];
+    function bilingual(element, ko, en) {
+      element.textContent = ko;
+      const secondary = document.createElement('span');
+      secondary.className = 'en';
+      secondary.lang = 'en';
+      secondary.textContent = en;
+      element.appendChild(secondary);
+    }
     const card = $('#sign-card');
     const srStatus = $('#sr-status');
     let toastTimer;
     let pointerStart = null;
     let suppressClick = false;
+    let pronunciationAudio = null;
+    let pronunciationUrl = null;
+    let pronunciationLoading = false;
 
     function currentSign() { return signs[state.index % signs.length]; }
     function announce(message) { srStatus.textContent = message; }
 
+    function resetPronunciation() {
+      const button = $('#audio-button');
+      if (pronunciationAudio) {
+        pronunciationAudio.pause();
+        pronunciationAudio.src = '';
+        pronunciationAudio = null;
+      }
+      if (pronunciationUrl) {
+        URL.revokeObjectURL(pronunciationUrl);
+        pronunciationUrl = null;
+      }
+      pronunciationLoading = false;
+      button.disabled = false;
+      button.classList.remove('playing');
+      bilingual(button, '▶ 발음 듣기', 'Play pronunciation');
+      button.setAttribute('aria-label', 'Play pronunciation');
+    }
+
+    async function playPronunciation() {
+      const button = $('#audio-button');
+      if (pronunciationLoading) return;
+      if (pronunciationAudio && !pronunciationAudio.paused) {
+        resetPronunciation();
+        announce('Pronunciation stopped.');
+        return;
+      }
+
+      const sign = currentSign();
+      pronunciationLoading = true;
+      button.disabled = true;
+      button.classList.add('playing');
+      bilingual(button, '음성 불러오는 중…', 'Loading voice…');
+      button.setAttribute('aria-label', `Loading ${sign.korean} pronunciation`);
+
+      try {
+        const response = await fetch(TYPECAST_PRONUNCIATION_ENDPOINT, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ text: sign.spoken })
+        });
+        if (!response.ok) {
+          const error = await response.json().catch(() => ({}));
+          throw new Error(error.error || 'Pronunciation is unavailable.');
+        }
+        const audioBlob = await response.blob();
+        if (!audioBlob.size || !audioBlob.type.startsWith('audio/')) {
+          throw new Error('The voice service did not return audio.');
+        }
+        pronunciationUrl = URL.createObjectURL(audioBlob);
+        pronunciationAudio = new Audio(pronunciationUrl);
+        pronunciationAudio.addEventListener('ended', resetPronunciation, { once: true });
+        pronunciationAudio.addEventListener('error', () => {
+          resetPronunciation();
+          showToast('Could not play the generated audio');
+          announce('Pronunciation could not be played.');
+        }, { once: true });
+        pronunciationLoading = false;
+        button.disabled = false;
+        bilingual(button, '■ 재생 중지', 'Stop pronunciation');
+        button.setAttribute('aria-label', `Stop ${sign.korean} pronunciation`);
+        await pronunciationAudio.play();
+        announce(`${sign.korean} pronunciation playing.`);
+      } catch (error) {
+        resetPronunciation();
+        const message = error instanceof Error ? error.message : 'Pronunciation is unavailable.';
+        showToast(message);
+        announce(`Pronunciation unavailable. ${message}`);
+      }
+    }
+
     function renderCard() {
+      resetPronunciation();
       const sign = currentSign();
       $('#card-image').src = sign.image;
       $('#card-image').alt = sign.alt;
       $('#back-image').src = sign.image;
-      $('#card-category').textContent = sign.category;
-      $('#card-korean').textContent = sign.korean;
-      $('#card-meaning').textContent = sign.meaning;
-      $('#card-context').textContent = sign.context;
+      bilingual($('#card-meaning'), '여기는 어떤 곳일까요?', 'What kind of place is this?');
+      bilingual($('#card-context'), '간판을 보고 생각한 뒤, 눌러서 확인하세요.', 'Look at the sign, then tap to find out.');
       $('#back-korean').textContent = sign.korean;
-      $('#back-meaning').textContent = sign.meaning;
-      $('#back-context').textContent = sign.context;
+      bilingual($('#back-meaning'), sign.meaningKo, sign.meaning);
+      bilingual($('#back-context'), sign.contextKo, sign.context);
+      bilingual($('#back-clue'), sign.clueKo, sign.clue);
       $('#romanization').textContent = sign.romanization;
-      $('#discover-progress').textContent = `${7 + state.index} of 20`;
+      $('#discover-progress').textContent = `${state.index % signs.length + 1} of ${signs.length}`;
       card.classList.remove('flipped', 'intent-learn', 'intent-skip');
       card.style.transform = '';
       card.style.opacity = '';
-      $('#action-hint').textContent = 'Swipe left or right';
+      $('#action-hint').textContent = 'Swipe left to skip, right to save';
     }
 
     function setTab(destination) {
@@ -496,10 +634,10 @@
       if (action === 'learn') state.saved.add(sign.id);
       state.lastAction = { action, sign, index: state.index, wasSaved };
       $('#undo-button').disabled = false;
-      $('#action-hint').textContent = action === 'learn' ? 'Added to today’s learning' : 'Not shown again for 7 days';
+      $('#action-hint').textContent = action === 'learn' ? 'Saved for your trip' : 'Skipped for now';
       flashCard(action);
-      showToast(action === 'learn' ? 'Saved to today’s learning' : 'Not now — hidden for 7 days');
-      announce(action === 'learn' ? `${sign.korean} saved to today’s learning.` : `${sign.korean} marked not now.`);
+      showToast(action === 'learn' ? 'Saved for your trip' : 'Skipped for now');
+      announce(action === 'learn' ? `${sign.korean} saved for your trip.` : `${sign.korean} skipped for now.`);
     }
 
     function undoLastAction() {
@@ -525,8 +663,8 @@
     function flipCard() {
       card.classList.toggle('flipped');
       const detail = card.classList.contains('flipped');
-      $('#action-hint').textContent = detail ? 'Meaning, audio, and pronunciation' : 'Swipe left or right';
-      announce(detail ? 'Card meaning shown.' : 'Card sign shown.');
+      $('#action-hint').textContent = detail ? 'Place, purpose, clue and pronunciation' : 'Swipe left to skip, right to save';
+      announce(detail ? 'Place details shown.' : 'Sign shown.');
     }
 
     function renderSaved() {
@@ -539,8 +677,8 @@
         const button = document.createElement('button');
         button.className = 'saved-row';
         button.type = 'button';
-        button.innerHTML = `<span class="thumb"><img src="${sign.image}" alt=""></span><span><strong>${sign.korean} · ${sign.meaning}</strong><span>Ready for review</span></span><span class="row-pill">Due today</span>`;
-        button.addEventListener('click', () => { state.reviewIndex = signs.indexOf(sign); setTab('learn'); });
+        button.innerHTML = `<span class="thumb"><img src="${sign.image}" alt=""></span><span><strong>${sign.korean} · ${sign.meaning}</strong><span>${sign.signType}</span></span><span class="row-pill">Saved</span>`;
+        button.addEventListener('click', () => { state.reviewIndex = signs.filter(item => state.saved.has(item.id)).indexOf(sign); setTab('learn'); });
         list.appendChild(button);
       });
     }
@@ -553,13 +691,13 @@
 
     function renderLearn() {
       const savedCount = state.saved.size;
-      $('#ready-count').textContent = savedCount ? `${savedCount} sign${savedCount > 1 ? 's' : ''}` : '2 signs';
-      $('#ready-copy').textContent = savedCount ? 'Ready to review from your collection' : 'Save a sign to build today’s session';
+      $('#ready-count').textContent = savedCount ? `${savedCount} sign${savedCount > 1 ? 's' : ''}` : '0 signs';
+      $('#ready-copy').textContent = savedCount ? 'Ready to recognize from your saved places' : 'Save a place to build your recognition session';
       const sign = reviewSign();
       $('#review-image').src = sign.image;
       $('#review-image').alt = sign.alt;
       $('#review-korean').textContent = sign.korean;
-      $('#review-answer').textContent = sign.meaning;
+      bilingual($('#review-answer'), `${sign.meaningKo}. ${sign.contextKo}`, `${sign.meaning}. ${sign.context}`);
       $('#show-answer').hidden = false;
       $('#review-answer').classList.remove('visible');
       $('#rating-grid').hidden = true;
@@ -614,13 +752,7 @@
     $('#learn-button').addEventListener('click', () => doAction('learn'));
     $('#undo-button').addEventListener('click', undoLastAction);
     $('#toast-undo').addEventListener('click', undoLastAction);
-    $('#audio-button').addEventListener('click', (event) => {
-      const button = event.currentTarget;
-      button.classList.add('playing');
-      button.textContent = '▮▮ Playing…';
-      announce('Pronunciation playing.');
-      window.setTimeout(() => { button.classList.remove('playing'); button.textContent = '▶ Play pronunciation'; }, 1000);
-    });
+    $('#audio-button').addEventListener('click', playPronunciation);
 
     card.addEventListener('pointerdown', (event) => {
       if (card.classList.contains('flipped') || event.target.closest('button')) return;
@@ -659,6 +791,57 @@
     $('#allow-reminders').addEventListener('click', () => { $('#sheet-backdrop').hidden = true; $('#reminder-status').textContent = 'Daily at 7:00 PM'; showToast('Review reminders are on'); announce('Review reminders are on.'); });
     $('#sheet-backdrop').addEventListener('click', (event) => { if (event.target === event.currentTarget) $('#sheet-backdrop').hidden = true; });
 
+    const interfaceCopy = {
+      'Travel signs': '여행에서 만나는 간판',
+      'What can you do here?': '여기서 무엇을 할 수 있을까요?',
+      '← Back to sign': '← 간판으로 돌아가기',
+      'Look for': '간판을 알아보는 단서',
+      'Skip': '넘기기', 'Save place': '저장하기', 'Undo': '되돌리기',
+      'Discover': '간판 찾기', 'Recognize': '다시 보기', 'Saved': '저장', 'Profile': '내 정보',
+      'Practice what each sign lets you do.': '간판을 보고 어떤 곳인지 떠올려 보세요.',
+      'Ready today': '오늘 볼 간판', 'Quick recognition': '간판 알아보기', 'Reset demo': '다시 시작',
+      'What can you do at this sign?': '이곳에서 무엇을 할 수 있을까요?',
+      'Show answer': '설명 보기', 'Forgot': '기억 안 나요', 'Hard': '어려워요', 'Got it': '알겠어요',
+      'Saved places': '저장한 간판', 'Keep signs that will help during your trip.': '여행에 도움이 되는 간판을 모아보세요.',
+      'Save places for your trip': '여행에 필요한 간판을 저장하세요',
+      'Swipe right in Discover and the signs you need will be here.': '간판 찾기에서 오른쪽으로 넘기면 여기에 저장돼요.',
+      'Browse travel signs': '간판 둘러보기',
+      'Read the sign. Know the place.': '간판을 보면, 어떤 곳인지 알아요.',
+      'Swipe through signs you are likely to meet in Korea and learn what is behind the door or around the corner.': '한국에서 만나는 간판을 넘겨보며 어떤 가게인지, 무엇을 할 수 있는지 알아보세요.',
+      'What will you look for?': '어떤 곳을 찾고 싶나요?',
+      'Choose travel situations to shape your first set of signs. You can explore every category later.': '관심 있는 여행 상황을 선택하세요. 나중에 다른 간판도 둘러볼 수 있어요.',
+      'Continue': '계속', 'Skip setup': '바로 시작', 'Start swiping': '간판 둘러보기', 'Back': '뒤로',
+      'Swipe left to skip, right to save': '왼쪽은 넘기기 · 오른쪽은 저장',
+      'Saved for your trip': '여행에 필요한 간판을 저장했어요', 'Skipped for now': '다음 간판으로 넘어갔어요',
+      'Place, purpose, clue and pronunciation': '어떤 곳인지, 이용 방법과 간판 단서를 확인하세요',
+      'Save a place to build your recognition session': '간판을 저장하고 다시 살펴보세요',
+      'Ready to recognize from your saved places': '저장한 간판을 다시 살펴보세요',
+      'You are all caught up': '모두 확인했어요',
+      'Your saved signs will appear here when they are ready to review.': '저장한 간판을 여기서 다시 볼 수 있어요.',
+      'Settings': '설정', 'Guest learner': '게스트', 'Connect an account anytime': '언제든 계정을 연결할 수 있어요',
+      'Your travel learning, your pace.': '내 속도에 맞춰 여행을 준비하세요.',
+      'Review reminders': '다시 보기 알림', 'Off': '꺼짐', 'App language': '설명 언어', 'English': '한국어 + 영어',
+      'Privacy and data': '개인정보와 데이터', 'Manage your learning data': '저장한 데이터를 관리하세요',
+      'Delete learning data': '저장 데이터 삭제', 'Remove saved signs and progress': '저장한 간판과 기록을 삭제해요',
+      'Keep your signs fresh': '저장한 간판을 다시 떠올려 보세요',
+      'Get one reminder when saved signs are ready to review. You can change the time later.': '저장한 간판을 다시 볼 때 알림을 받아보세요. 시간은 나중에 바꿀 수 있어요.',
+      'Turn on reminders': '알림 켜기', 'Not now': '나중에',
+      'Try the core interaction': '이렇게 사용해 보세요',
+      'Drag left to skip a sign, or right to save it for your trip. Tap to see the place, purpose and visual clue.': '왼쪽으로 넘기거나 오른쪽으로 저장하세요. 간판을 누르면 어떤 곳인지, 무엇을 할 수 있는지 알 수 있어요.',
+      'Know where a Korean sign takes you.': '간판을 보고 필요한 곳을 찾으세요.',
+      'SignSwipe helps visitors identify the places and services they actually need while travelling in Korea.': '한국 여행 중 만나는 간판으로 장소와 서비스를 알아보세요.'
+    };
+    function translateInterface() {
+      document.querySelectorAll('body *:not(script):not(style)').forEach(element => {
+        if (element.children.length || element.closest('.en')) return;
+        const english = element.textContent.trim();
+        if (interfaceCopy[english]) bilingual(element, interfaceCopy[english], english);
+      });
+    }
+    document.documentElement.lang = 'ko';
+    const copyObserver = new MutationObserver(translateInterface);
+    copyObserver.observe(document.querySelector('main'), { childList: true, subtree: true, characterData: true });
+    translateInterface();
     renderCard();
     renderSaved();
   </script>
