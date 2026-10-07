@@ -1,0 +1,666 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#17365d">
+  <title>SignSwipe interactive prototype</title>
+  <style>
+    :root {
+      --ink: #15243d;
+      --navy: #17365d;
+      --navy-2: #0d2442;
+      --green: #2e7d32;
+      --red: #b23a48;
+      --paper: #f7f5ef;
+      --panel: #ffffff;
+      --mist: #edf1f5;
+      --line: #d8e0e9;
+      --muted: #617087;
+      --warm: #ffefe2;
+      --shadow: 0 18px 44px rgba(13, 36, 66, .18);
+      --card-shadow: 0 10px 28px rgba(16, 36, 65, .18);
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      min-width: 320px;
+      margin: 0;
+      min-height: 100vh;
+      color: var(--ink);
+      background:
+        radial-gradient(circle at 12% 12%, rgba(255,255,255,.94) 0 13%, transparent 30%),
+        linear-gradient(135deg, #eef1f5 0%, #dce5ec 100%);
+      font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", "Apple SD Gothic Neo", "Noto Sans KR", sans-serif;
+    }
+
+    button, input { font: inherit; }
+    button { cursor: pointer; }
+    button:focus-visible, input:focus-visible { outline: 3px solid rgba(23,54,93,.35); outline-offset: 3px; }
+
+    .prototype-shell {
+      display: grid;
+      min-height: 100vh;
+      grid-template-columns: minmax(280px, 1fr) minmax(390px, 430px) minmax(280px, 1fr);
+      gap: 40px;
+      align-items: center;
+      padding: 36px;
+    }
+
+    .side-note {
+      max-width: 315px;
+      justify-self: end;
+      color: var(--navy-2);
+    }
+
+    .side-note:last-child { justify-self: start; }
+    .eyebrow { margin: 0 0 12px; color: var(--green); font-size: 12px; font-weight: 800; letter-spacing: .12em; text-transform: uppercase; }
+    .side-note h1 { margin: 0; font-size: clamp(30px, 3.2vw, 46px); line-height: 1.04; letter-spacing: -.055em; }
+    .side-note p { margin: 18px 0 0; color: #52637a; line-height: 1.65; }
+    .spec-list { display: grid; gap: 12px; margin: 28px 0 0; padding: 0; list-style: none; }
+    .spec-list li { display: grid; grid-template-columns: 30px 1fr; gap: 12px; align-items: start; color: #53647a; font-size: 14px; line-height: 1.45; }
+    .spec-list b { display: grid; width: 28px; height: 28px; place-items: center; border-radius: 8px; color: var(--navy); background: rgba(23,54,93,.09); font-size: 12px; }
+    .tip-card { padding: 22px; border: 1px solid rgba(23,54,93,.12); border-radius: 18px; background: rgba(255,255,255,.57); box-shadow: 0 8px 30px rgba(34,53,75,.06); backdrop-filter: blur(8px); }
+    .tip-card h2 { margin: 0 0 12px; font-size: 16px; }
+    .tip-card p { margin: 0; font-size: 14px; }
+    .swipe-key { display: flex; gap: 14px; margin-top: 20px; }
+    .swipe-key div { flex: 1; padding: 10px 8px; border-radius: 12px; background: rgba(255,255,255,.72); text-align: center; font-size: 12px; font-weight: 800; }
+    .swipe-key div:first-child { color: var(--red); }
+    .swipe-key div:last-child { color: var(--green); }
+
+    .phone {
+      position: relative;
+      overflow: hidden;
+      width: 430px;
+      height: 880px;
+      border: 9px solid #10213a;
+      border-radius: 44px;
+      background: var(--paper);
+      box-shadow: var(--shadow), inset 0 0 0 1px rgba(255,255,255,.5);
+    }
+
+    .phone::before {
+      position: absolute;
+      z-index: 30;
+      top: 10px;
+      left: 50%;
+      width: 110px;
+      height: 26px;
+      border-radius: 0 0 17px 17px;
+      background: #10213a;
+      content: "";
+      transform: translateX(-50%);
+    }
+
+    .app {
+      position: relative;
+      display: flex;
+      height: 100%;
+      flex-direction: column;
+      overflow: hidden;
+      background: var(--paper);
+    }
+
+    .app-main { position: relative; flex: 1; min-height: 0; }
+    .screen { display: none; height: 100%; overflow-y: auto; scrollbar-width: none; }
+    .screen.active { display: block; }
+    .screen::-webkit-scrollbar { display: none; }
+
+    .statusbar {
+      display: flex;
+      height: 53px;
+      align-items: center;
+      justify-content: space-between;
+      padding: 9px 24px 0;
+      color: #0e1b2e;
+      font-size: 12px;
+      font-weight: 800;
+    }
+    .statusbar .marks { letter-spacing: .12em; font-size: 10px; }
+
+    .topline { display: flex; align-items: center; justify-content: space-between; padding: 11px 20px 13px; }
+    .brand { display: flex; align-items: center; gap: 8px; color: var(--navy); font-size: 21px; font-weight: 900; letter-spacing: -.05em; }
+    .brand-mark { display: grid; width: 28px; height: 28px; place-items: center; border-radius: 9px; color: white; background: var(--navy); font-size: 14px; }
+    .progress-label { color: var(--muted); font-size: 13px; font-weight: 750; }
+    .icon-text-button { min-height: 40px; border: 0; border-radius: 11px; color: var(--navy); background: transparent; font-size: 13px; font-weight: 800; }
+    .icon-text-button:hover { background: rgba(23,54,93,.08); }
+
+    .discover { display: flex; flex-direction: column; height: 100%; overflow: hidden; }
+    .discover .topline { padding-bottom: 9px; }
+    .feed-meta { display: flex; align-items: center; justify-content: space-between; padding: 0 20px 10px; }
+    .feed-meta strong { color: var(--navy); font-size: 18px; letter-spacing: -.03em; }
+    .feed-count { color: var(--muted); font-size: 12px; font-weight: 800; }
+    .deck { position: relative; min-height: 470px; flex: 1; margin: 0 20px; }
+    .ghost-card { position: absolute; inset: 8px -1px auto 6px; height: 474px; border-radius: 26px; background: #dfe6ec; box-shadow: 0 8px 16px rgba(27,54,82,.08); transform: rotate(1.1deg); }
+    .sign-card {
+      position: absolute;
+      z-index: 2;
+      inset: 0;
+      display: grid;
+      overflow: hidden;
+      height: 474px;
+      border: 0;
+      border-radius: 26px;
+      background: var(--panel);
+      box-shadow: var(--card-shadow);
+      text-align: left;
+      touch-action: none;
+      transition: transform 220ms ease, opacity 220ms ease;
+      user-select: none;
+      -webkit-user-select: none;
+    }
+    .sign-card.dragging { transition: none; cursor: grabbing; }
+    .sign-card.flipped .card-front { opacity: 0; transform: rotateY(92deg); pointer-events: none; }
+    .sign-card.flipped .card-back { opacity: 1; transform: rotateY(0deg); pointer-events: auto; }
+    .card-front, .card-back { position: absolute; inset: 0; display: flex; flex-direction: column; transition: opacity 200ms ease, transform 220ms ease; backface-visibility: hidden; }
+    .card-front { background: var(--panel); }
+    .card-back { padding: 20px; opacity: 0; background: linear-gradient(158deg, #fbfcfd, #eaf0f5); transform: rotateY(-92deg); }
+    .card-photo { position: relative; height: 300px; overflow: hidden; background: #c2ccd8; }
+    .card-photo img { width: 100%; height: 100%; object-fit: cover; pointer-events: none; }
+    .photo-shade { position: absolute; inset: 42% 0 0; background: linear-gradient(180deg, transparent, rgba(4,16,30,.75)); }
+    .category-tag { position: absolute; top: 16px; left: 16px; padding: 7px 10px; border-radius: 999px; color: #fff; background: rgba(7,20,36,.62); box-shadow: 0 2px 8px rgba(0,0,0,.15); font-size: 11px; font-weight: 900; letter-spacing: .1em; }
+    .photo-word { position: absolute; right: 16px; bottom: 18px; left: 16px; color: #fff; font-size: 40px; font-weight: 900; letter-spacing: -.08em; line-height: 1; text-shadow: 0 2px 18px rgba(0,0,0,.36); }
+    .card-copy { display: grid; grid-template-columns: 1fr auto; gap: 10px; padding: 17px 18px 15px; }
+    .card-copy h2 { margin: 0; color: var(--navy); font-size: 17px; letter-spacing: -.04em; }
+    .card-copy p { margin: 5px 0 0; color: var(--muted); font-size: 13px; line-height: 1.35; }
+    .tap-cue { align-self: center; color: var(--navy); font-size: 12px; font-weight: 850; }
+    .stamp { position: absolute; z-index: 5; top: 37px; padding: 9px 12px; border: 3px solid currentColor; border-radius: 9px; opacity: 0; font-size: 17px; font-weight: 950; letter-spacing: .12em; transform: rotate(-10deg) scale(.9); transition: opacity 80ms ease; }
+    .stamp.learn { right: 20px; color: var(--green); transform: rotate(10deg) scale(.9); }
+    .stamp.skip { left: 20px; color: var(--red); }
+    .sign-card.intent-learn .stamp.learn, .sign-card.intent-skip .stamp.skip { opacity: 1; transform: rotate(10deg) scale(1); }
+    .sign-card.intent-skip .stamp.skip { transform: rotate(-10deg) scale(1); }
+
+    .back-close { align-self: flex-start; margin: -6px 0 9px -7px; padding: 10px 7px; border: 0; color: var(--navy); background: none; font-size: 12px; font-weight: 850; }
+    .back-preview { height: 128px; overflow: hidden; border-radius: 17px; background: #b8c3cf; }
+    .back-preview img { width: 100%; height: 100%; object-fit: cover; opacity: .7; }
+    .meaning-block { padding: 17px 1px 0; }
+    .meaning-block .korean { display: block; color: var(--navy); font-size: 28px; font-weight: 900; letter-spacing: -.065em; }
+    .meaning-block .meaning { display: block; margin-top: 4px; color: var(--ink); font-size: 22px; font-weight: 850; letter-spacing: -.03em; }
+    .meaning-block .context { margin: 10px 0 0; color: var(--muted); font-size: 13px; line-height: 1.4; }
+    .audio-row { display: flex; gap: 12px; align-items: center; margin-top: 16px; }
+    .audio-button { display: inline-flex; min-height: 42px; align-items: center; gap: 7px; padding: 0 13px; border: 1px solid rgba(23,54,93,.16); border-radius: 13px; color: var(--navy); background: #fff; font-size: 13px; font-weight: 850; }
+    .audio-button.playing { color: #fff; background: var(--navy); }
+    .romanization { color: var(--muted); font-size: 13px; font-weight: 700; }
+
+    .action-area { padding: 10px 20px 14px; }
+    .actions { display: grid; grid-template-columns: 1fr 80px 1fr; gap: 12px; align-items: center; }
+    .action-button { display: inline-flex; min-height: 54px; align-items: center; justify-content: center; gap: 8px; border: 0; border-radius: 17px; color: #fff; font-size: 14px; font-weight: 900; }
+    .action-button.skip { background: var(--red); box-shadow: 0 7px 13px rgba(178,58,72,.22); }
+    .action-button.learn { background: var(--green); box-shadow: 0 7px 13px rgba(46,125,50,.22); }
+    .action-button.info { width: 54px; height: 54px; min-height: 54px; justify-self: center; border: 1px solid var(--line); border-radius: 50%; color: var(--navy); background: #fff; font-weight: 950; }
+    .action-button:active { transform: translateY(1px) scale(.98); }
+    .undo-row { display: flex; min-height: 34px; align-items: end; justify-content: space-between; padding: 7px 1px 0; color: var(--muted); font-size: 12px; }
+    .undo { border: 0; color: var(--navy); background: transparent; font-size: 12px; font-weight: 900; }
+    .undo[disabled] { opacity: .35; cursor: not-allowed; }
+
+    .bottom-tabs { display: grid; flex: 0 0 76px; grid-template-columns: repeat(4, 1fr); border-top: 1px solid var(--line); background: rgba(255,255,255,.95); }
+    .tab { display: grid; min-width: 0; place-items: center; gap: 2px; border: 0; color: #718096; background: transparent; font-size: 10px; font-weight: 800; }
+    .tab .tab-symbol { font-size: 17px; line-height: 1; }
+    .tab.active { color: var(--navy); }
+    .tab.active .tab-symbol { display: grid; min-width: 32px; height: 24px; place-items: center; border-radius: 9px; background: rgba(23,54,93,.1); }
+
+    .page { min-height: 100%; padding-bottom: 18px; background: var(--paper); }
+    .page-heading { padding: 11px 20px 16px; }
+    .page-heading h2 { margin: 0; color: var(--navy); font-size: 25px; letter-spacing: -.06em; }
+    .page-heading p { margin: 7px 0 0; color: var(--muted); font-size: 13px; line-height: 1.4; }
+    .summary-box { margin: 0 20px; padding: 18px; border-radius: 20px; color: #fff; background: linear-gradient(135deg, var(--navy), #2a527e); box-shadow: 0 9px 20px rgba(23,54,93,.19); }
+    .summary-box .overline { margin: 0; opacity: .78; font-size: 11px; font-weight: 850; letter-spacing: .1em; text-transform: uppercase; }
+    .summary-box strong { display: block; margin-top: 7px; font-size: 31px; letter-spacing: -.07em; }
+    .summary-box span { display: block; margin-top: 5px; color: #dceaff; font-size: 13px; }
+    .section-title { display: flex; align-items: baseline; justify-content: space-between; margin: 25px 20px 11px; }
+    .section-title h3 { margin: 0; color: var(--navy); font-size: 15px; letter-spacing: -.02em; }
+    .section-title button { border: 0; color: var(--navy); background: none; font-size: 12px; font-weight: 850; }
+    .saved-list, .settings-list { margin: 0 20px; border: 1px solid var(--line); border-radius: 18px; overflow: hidden; background: #fff; }
+    .saved-row, .setting-row { display: grid; width: 100%; grid-template-columns: auto 1fr auto; gap: 12px; align-items: center; padding: 12px; border: 0; border-bottom: 1px solid var(--line); color: var(--ink); background: #fff; text-align: left; }
+    .saved-row:last-child, .setting-row:last-child { border-bottom: 0; }
+    .saved-row:hover, .setting-row:hover { background: #f7f9fb; }
+    .thumb { width: 50px; height: 50px; overflow: hidden; border-radius: 12px; background: #dce5eb; }
+    .thumb img { width: 100%; height: 100%; object-fit: cover; }
+    .saved-row strong, .setting-row strong { display: block; color: var(--navy); font-size: 15px; }
+    .saved-row span, .setting-row span { display: block; margin-top: 3px; color: var(--muted); font-size: 12px; }
+    .row-pill { padding: 5px 7px; border-radius: 999px; color: var(--navy); background: rgba(23,54,93,.1); font-size: 10px; font-weight: 850; }
+    .empty-state { display: grid; min-height: 240px; place-items: center; padding: 30px; text-align: center; }
+    .empty-state .empty-symbol { display: grid; width: 58px; height: 58px; place-items: center; border-radius: 18px; color: var(--navy); background: #e6edf4; font-size: 28px; }
+    .empty-state h3 { margin: 15px 0 4px; color: var(--navy); font-size: 18px; }
+    .empty-state p { max-width: 250px; margin: 0; color: var(--muted); font-size: 13px; line-height: 1.5; }
+
+    .review-card { margin: 0 20px; padding: 19px; border-radius: 22px; background: #fff; box-shadow: 0 8px 22px rgba(18,42,68,.10); }
+    .review-card img { width: 100%; height: 170px; border-radius: 15px; object-fit: cover; }
+    .review-card .quiz-korean { margin: 17px 0 4px; color: var(--navy); font-size: 33px; font-weight: 900; letter-spacing: -.08em; }
+    .review-card .quiz-prompt { margin: 0 0 16px; color: var(--muted); font-size: 13px; }
+    .primary-wide { width: 100%; min-height: 54px; border: 0; border-radius: 16px; color: #fff; background: var(--navy); font-size: 15px; font-weight: 900; }
+    .rating-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 9px; }
+    .rate { min-height: 54px; border: 1px solid var(--line); border-radius: 14px; color: var(--navy); background: #fff; font-size: 12px; font-weight: 900; }
+    .rate[data-rating="forgot"] { color: var(--red); }
+    .rate[data-rating="gotit"] { color: var(--green); }
+    .answer { display: none; margin: 13px 0; padding: 12px; border-radius: 12px; color: var(--navy); background: #f0f5f8; font-size: 20px; font-weight: 850; }
+    .answer.visible { display: block; }
+    .rating-grid[hidden] { display: none; }
+
+    .profile-hero { margin: 0 20px; padding: 17px; border-radius: 20px; background: #fff; box-shadow: 0 8px 18px rgba(18,42,68,.08); }
+    .profile-hero .person { display: flex; gap: 12px; align-items: center; }
+    .avatar { display: grid; width: 48px; height: 48px; place-items: center; border-radius: 17px; color: #fff; background: var(--navy); font-weight: 900; }
+    .profile-hero strong { display: block; color: var(--navy); font-size: 16px; }
+    .profile-hero span { display: block; margin-top: 3px; color: var(--muted); font-size: 12px; }
+    .progress-bar { height: 8px; margin-top: 17px; overflow: hidden; border-radius: 99px; background: #e4ebf1; }
+    .progress-bar span { display: block; width: 58%; height: 100%; margin: 0; border-radius: inherit; background: var(--green); }
+    .danger { color: var(--red) !important; }
+
+    .onboarding {
+      position: absolute;
+      z-index: 20;
+      inset: 0;
+      display: flex;
+      flex-direction: column;
+      padding: 18px 20px 25px;
+      background: linear-gradient(180deg, #fbfaf7, #edf2f5);
+    }
+    .onboarding[hidden] { display: none; }
+    .onboard-top { display: flex; align-items: center; justify-content: space-between; padding-top: 34px; }
+    .onboard-logo { color: var(--navy); font-weight: 950; letter-spacing: -.055em; }
+    .step-label { color: var(--muted); font-size: 12px; font-weight: 850; }
+    .step-line { display: flex; gap: 5px; margin: 24px 0 32px; }
+    .step-line span { height: 5px; flex: 1; border-radius: 10px; background: #d8e0e7; }
+    .step-line span.active { background: var(--navy); }
+    .onboard-content { flex: 1; }
+    .onboard-content h1 { max-width: 330px; margin: 0; color: var(--navy); font-size: 38px; letter-spacing: -.075em; line-height: 1.04; }
+    .onboard-content p { max-width: 330px; margin: 15px 0 0; color: var(--muted); font-size: 15px; line-height: 1.55; }
+    .onboard-art { position: relative; height: 242px; margin-top: 42px; border-radius: 25px; overflow: hidden; background: var(--navy); box-shadow: 0 15px 28px rgba(23,54,93,.2); }
+    .onboard-art img { width: 100%; height: 100%; object-fit: cover; opacity: .65; }
+    .onboard-art::after { position: absolute; inset: 0; background: linear-gradient(135deg, rgba(23,54,93,.78), rgba(23,54,93,.1)); content: ""; }
+    .onboard-art .art-word { position: absolute; z-index: 1; right: 18px; bottom: 16px; left: 18px; color: #fff; font-size: 26px; font-weight: 900; letter-spacing: -.06em; }
+    .onboard-actions { display: grid; gap: 11px; }
+    .secondary-wide { width: 100%; min-height: 46px; border: 0; color: var(--navy); background: transparent; font-size: 13px; font-weight: 850; }
+    .category-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; margin-top: 25px; }
+    .category-option { min-height: 80px; padding: 12px; border: 1px solid var(--line); border-radius: 17px; color: var(--navy); background: #fff; text-align: left; font-size: 14px; font-weight: 850; }
+    .category-option span { display: block; margin-top: 5px; color: var(--muted); font-size: 11px; font-weight: 700; }
+    .category-option.selected { border-color: var(--navy); background: rgba(23,54,93,.08); box-shadow: inset 0 0 0 1px var(--navy); }
+
+    .sheet-backdrop { position: absolute; z-index: 40; inset: 0; display: grid; align-items: end; background: rgba(7,21,38,.38); }
+    .sheet-backdrop[hidden] { display: none; }
+    .sheet { padding: 10px 20px 25px; border-radius: 24px 24px 0 0; background: #fff; box-shadow: 0 -10px 30px rgba(7,21,38,.22); }
+    .sheet-handle { width: 52px; height: 5px; margin: 0 auto 20px; border-radius: 99px; background: #ced8e2; }
+    .sheet-icon { display: grid; width: 48px; height: 48px; place-items: center; border-radius: 16px; color: #fff; background: var(--navy); font-size: 21px; }
+    .sheet h2 { margin: 17px 0 8px; color: var(--navy); font-size: 24px; letter-spacing: -.055em; }
+    .sheet p { margin: 0 0 20px; color: var(--muted); font-size: 14px; line-height: 1.5; }
+    .sheet-actions { display: grid; gap: 8px; }
+    .sheet-actions .secondary-wide { min-height: 46px; border-radius: 15px; background: #f0f4f7; }
+
+    .toast { position: absolute; z-index: 25; right: 20px; bottom: 90px; left: 20px; display: flex; align-items: center; justify-content: space-between; padding: 12px 13px; border-radius: 15px; color: #fff; background: #12243e; box-shadow: 0 12px 25px rgba(8,24,43,.25); font-size: 13px; font-weight: 750; transform: translateY(20px); opacity: 0; pointer-events: none; transition: opacity 180ms ease, transform 180ms ease; }
+    .toast.show { transform: translateY(0); opacity: 1; pointer-events: auto; }
+    .toast button { border: 0; color: #fff; background: transparent; font-size: 13px; font-weight: 900; text-decoration: underline; }
+    .sr-status { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; }
+
+    @media (max-width: 1080px) {
+      .prototype-shell { grid-template-columns: 1fr 430px; padding: 24px; }
+      .side-note:last-child { display: none; }
+    }
+    @media (max-width: 720px) {
+      body { background: var(--paper); }
+      .prototype-shell { display: block; padding: 0; }
+      .side-note { display: none; }
+      .phone { width: 100%; height: 100vh; min-height: 760px; border: 0; border-radius: 0; box-shadow: none; }
+      .phone::before { display: none; }
+    }
+    @media (prefers-reduced-motion: reduce) { *, *::before, *::after { scroll-behavior: auto !important; transition-duration: 1ms !important; animation-duration: 1ms !important; } }
+  </style>
+</head>
+<body>
+  <main class="prototype-shell">
+    <section class="side-note" aria-label="Prototype context">
+      <p class="eyebrow">Interactive mobile prototype</p>
+      <h1>Learn Korean from the signs you meet.</h1>
+      <p>A high-fidelity prototype of the discovery, saving, and review loop defined in the PRD and screen specification.</p>
+      <ul class="spec-list">
+        <li><b>01</b><span>Swipe right to add a real-world expression to today’s learning.</span></li>
+        <li><b>02</b><span>Tap the card to reveal meaning, pronunciation, and context.</span></li>
+        <li><b>03</b><span>Use Learn and Saved tabs to continue from where you stopped.</span></li>
+      </ul>
+    </section>
+
+    <section class="phone" aria-label="SignSwipe mobile app prototype">
+      <div class="app" id="app">
+        <div class="app-main">
+          <section class="screen active" id="discover-screen" aria-label="Discover signs">
+            <div class="discover">
+              <div class="statusbar"><span>9:41</span><span class="marks">● ● ● ᴡɪꜰɪ ▰</span></div>
+              <header class="topline">
+                <div class="brand"><span class="brand-mark" aria-hidden="true">S</span>SignSwipe</div>
+                <span class="progress-label" id="discover-progress">7 of 20</span>
+              </header>
+              <div class="feed-meta"><strong>Discover</strong><span class="feed-count">Swipe or use actions</span></div>
+              <section class="deck" aria-label="Sign card deck">
+                <div class="ghost-card" aria-hidden="true"></div>
+                <article class="sign-card" id="sign-card" aria-label="Sign learning card. Swipe right to learn, left for not now, or tap to see meaning." role="button">
+                  <div class="stamp skip" aria-hidden="true">NOT NOW</div>
+                  <div class="stamp learn" aria-hidden="true">LEARN</div>
+                  <div class="card-front">
+                    <div class="card-photo"><img id="card-image" src="assets/signs/restroom-station.png" alt="A public restroom pictogram inside a Seoul transit station"><div class="photo-shade"></div><span class="category-tag" id="card-category">FACILITIES</span><span class="photo-word" id="card-korean">화장실</span></div>
+                    <div class="card-copy"><div><h2 id="card-meaning">Restroom</h2><p id="card-context">Look for this sign in stations and cafés.</p></div><span class="tap-cue">Tap for meaning</span></div>
+                  </div>
+                  <div class="card-back">
+                    <button class="back-close" type="button" id="flip-back">← Back to sign</button>
+                    <div class="back-preview"><img id="back-image" src="assets/signs/restroom-station.png" alt=""></div>
+                    <div class="meaning-block"><span class="korean" id="back-korean">화장실</span><span class="meaning" id="back-meaning">Restroom</span><p class="context" id="back-context">Look for this sign in stations and cafés.</p></div>
+                    <div class="audio-row"><button class="audio-button" type="button" id="audio-button" aria-label="Play pronunciation">▶ Play pronunciation</button><span class="romanization" id="romanization">hwa-jang-sil</span></div>
+                  </div>
+                </article>
+              </section>
+              <div class="action-area">
+                <div class="actions">
+                  <button class="action-button skip" type="button" id="skip-button" aria-label="Not now, skip this sign">× <span>Not now</span></button>
+                  <button class="action-button info" type="button" id="info-button" aria-label="Show sign meaning">i</button>
+                  <button class="action-button learn" type="button" id="learn-button" aria-label="Learn this sign">♡ <span>Learn</span></button>
+                </div>
+                <div class="undo-row"><span id="action-hint">Swipe left or right</span><button class="undo" id="undo-button" type="button" disabled>Undo</button></div>
+              </div>
+            </div>
+          </section>
+
+          <section class="screen" id="learn-screen" aria-label="Today’s learning">
+            <div class="page">
+              <div class="statusbar"><span>9:41</span><span class="marks">● ● ● ᴡɪꜰɪ ▰</span></div>
+              <div class="page-heading"><h2>Learn</h2><p>Keep a small, useful set of signs fresh.</p></div>
+              <div class="summary-box"><p class="overline">Ready today</p><strong id="ready-count">2 signs</strong><span id="ready-copy">1 new and 1 to review</span></div>
+              <div class="section-title"><h3>Today’s session</h3><button type="button" id="reset-review">Reset demo</button></div>
+              <section class="review-card" id="review-card">
+                <img id="review-image" src="assets/signs/restroom-station.png" alt="A public restroom pictogram inside a Seoul transit station">
+                <p class="quiz-korean" id="review-korean">화장실</p>
+                <p class="quiz-prompt">What does this sign mean?</p>
+                <button class="primary-wide" type="button" id="show-answer">Show answer</button>
+                <div class="answer" id="review-answer">Restroom</div>
+                <div class="rating-grid" id="rating-grid" hidden>
+                  <button class="rate" data-rating="forgot" type="button">Forgot</button>
+                  <button class="rate" data-rating="hard" type="button">Hard</button>
+                  <button class="rate" data-rating="gotit" type="button">Got it</button>
+                </div>
+              </section>
+              <section id="caught-up" hidden class="empty-state"><div><div class="empty-symbol" aria-hidden="true">✓</div><h3>You are all caught up</h3><p>Your saved signs will appear here when they are ready to review.</p></div></section>
+            </div>
+          </section>
+
+          <section class="screen" id="saved-screen" aria-label="Saved signs">
+            <div class="page">
+              <div class="statusbar"><span>9:41</span><span class="marks">● ● ● ᴡɪꜰɪ ▰</span></div>
+              <div class="page-heading"><h2>Saved</h2><p>Find a sign you want to revisit.</p></div>
+              <div class="saved-list" id="saved-list" aria-live="polite"></div>
+              <section class="empty-state" id="saved-empty"><div><div class="empty-symbol" aria-hidden="true">♡</div><h3>Save signs you want to learn</h3><p>Swipe right in Discover and your collection will be here.</p><button class="primary-wide" type="button" data-go="discover">Start swiping</button></div></section>
+            </div>
+          </section>
+
+          <section class="screen" id="profile-screen" aria-label="Profile and settings">
+            <div class="page">
+              <div class="statusbar"><span>9:41</span><span class="marks">● ● ● ᴡɪꜰɪ ▰</span></div>
+              <div class="page-heading"><h2>Profile</h2><p>Your travel learning, your pace.</p></div>
+              <section class="profile-hero"><div class="person"><span class="avatar" aria-hidden="true">G</span><div><strong>Guest learner</strong><span>Connect an account anytime</span></div></div><div class="progress-bar" aria-label="Journey progress"><span></span></div><span>24 signs in your collection</span></section>
+              <div class="section-title"><h3>Settings</h3></div>
+              <section class="settings-list">
+                <button class="setting-row" type="button" id="reminder-setting"><span aria-hidden="true">◷</span><span><strong>Review reminders</strong><span id="reminder-status">Off</span></span><span aria-hidden="true">›</span></button>
+                <button class="setting-row" type="button"><span aria-hidden="true">◎</span><span><strong>App language</strong><span>English</span></span><span aria-hidden="true">›</span></button>
+                <button class="setting-row" type="button"><span aria-hidden="true">◌</span><span><strong>Privacy and data</strong><span>Manage your learning data</span></span><span aria-hidden="true">›</span></button>
+                <button class="setting-row" type="button"><span aria-hidden="true">×</span><span><strong class="danger">Delete learning data</strong><span>Remove saved signs and progress</span></span><span aria-hidden="true">›</span></button>
+              </section>
+            </div>
+          </section>
+        </div>
+
+        <nav class="bottom-tabs" aria-label="Main navigation">
+          <button class="tab active" type="button" data-go="discover" aria-current="page"><span class="tab-symbol" aria-hidden="true">⌁</span><span>Discover</span></button>
+          <button class="tab" type="button" data-go="learn"><span class="tab-symbol" aria-hidden="true">✓</span><span>Learn</span></button>
+          <button class="tab" type="button" data-go="saved"><span class="tab-symbol" aria-hidden="true">♡</span><span>Saved</span></button>
+          <button class="tab" type="button" data-go="profile"><span class="tab-symbol" aria-hidden="true">◉</span><span>Profile</span></button>
+        </nav>
+
+        <section class="onboarding" id="onboarding" aria-label="Welcome to SignSwipe">
+          <div class="onboard-top"><span class="onboard-logo">SignSwipe</span><span class="step-label" id="onboard-step">Step 1 of 2</span></div>
+          <div class="step-line" aria-hidden="true"><span class="active" id="step-one"></span><span id="step-two"></span></div>
+          <div class="onboard-content" id="onboard-one"><h1>Learn Korean from real signs.</h1><p>Swipe through useful signs you’ll see in Korea. Keep the expressions that matter for your trip.</p><div class="onboard-art"><img src="assets/signs/cafe-storefront.png" alt="A small cafe storefront in Seoul"><span class="art-word">카페<br>café</span></div></div>
+          <div class="onboard-content" id="onboard-two" hidden><h1>Where will you use Korean?</h1><p>Choose places you plan to visit. You can always explore every category later.</p><div class="category-grid" id="category-grid"><button class="category-option selected" type="button">Restaurants<span>Menus, cafés, street food</span></button><button class="category-option selected" type="button">Transport<span>Stations and wayfinding</span></button><button class="category-option" type="button">Shopping<span>Markets and labels</span></button><button class="category-option" type="button">Facilities<span>Daily essentials</span></button></div></div>
+          <div class="onboard-actions"><button class="primary-wide" type="button" id="onboard-next">Continue</button><button class="secondary-wide" type="button" id="onboard-skip">Skip setup</button></div>
+        </section>
+
+        <div class="toast" id="toast" role="status"><span id="toast-copy">Saved to today’s learning</span><button type="button" id="toast-undo">Undo</button></div>
+        <div class="sheet-backdrop" id="sheet-backdrop" hidden><section class="sheet" role="dialog" aria-modal="true" aria-labelledby="sheet-title"><div class="sheet-handle"></div><div class="sheet-icon" aria-hidden="true">◷</div><h2 id="sheet-title">Keep your signs fresh</h2><p>Get one reminder when saved signs are ready to review. You can change the time later.</p><div class="sheet-actions"><button class="primary-wide" type="button" id="allow-reminders">Turn on reminders</button><button class="secondary-wide" type="button" id="not-now">Not now</button></div></section></div>
+        <div class="sr-status" id="sr-status" aria-live="polite"></div>
+      </div>
+    </section>
+
+    <aside class="side-note" aria-label="Interaction tips">
+      <div class="tip-card"><h2>Try the core interaction</h2><p>Drag the card left or right. At any time, tap it to turn the card over and hear the pronunciation.</p><div class="swipe-key"><div>← Not now</div><div>Learn →</div></div></div>
+    </aside>
+  </main>
+
+  <script>
+    const signs = [
+      { id: 'restroom', category: 'FACILITIES', korean: '화장실', meaning: 'Restroom', context: 'Look for this sign in stations and cafés.', romanization: 'hwa-jang-sil', image: 'assets/signs/restroom-station.png', alt: 'A public restroom pictogram inside a Seoul transit station' },
+      { id: 'cafe', category: 'RESTAURANTS', korean: '카페', meaning: 'Café', context: 'A common sign for a coffee shop or café.', romanization: 'ka-pe', image: 'assets/signs/cafe-storefront.png', alt: 'A small cafe storefront in Seoul' },
+      { id: 'spicy', category: 'RESTAURANTS', korean: '매운맛', meaning: 'Spicy', context: 'Useful on food menus and market stalls.', romanization: 'mae-un-mat', image: 'assets/signs/market-stall.png', alt: 'A street-food stall in a Seoul market' }
+    ];
+
+    const state = { index: 0, saved: new Set(), lastAction: null, reviewIndex: 0, reviewStarted: false };
+    const $ = (selector) => document.querySelector(selector);
+    const $$ = (selector) => [...document.querySelectorAll(selector)];
+    const card = $('#sign-card');
+    const srStatus = $('#sr-status');
+    let toastTimer;
+    let pointerStart = null;
+    let suppressClick = false;
+
+    function currentSign() { return signs[state.index % signs.length]; }
+    function announce(message) { srStatus.textContent = message; }
+
+    function renderCard() {
+      const sign = currentSign();
+      $('#card-image').src = sign.image;
+      $('#card-image').alt = sign.alt;
+      $('#back-image').src = sign.image;
+      $('#card-category').textContent = sign.category;
+      $('#card-korean').textContent = sign.korean;
+      $('#card-meaning').textContent = sign.meaning;
+      $('#card-context').textContent = sign.context;
+      $('#back-korean').textContent = sign.korean;
+      $('#back-meaning').textContent = sign.meaning;
+      $('#back-context').textContent = sign.context;
+      $('#romanization').textContent = sign.romanization;
+      $('#discover-progress').textContent = `${7 + state.index} of 20`;
+      card.classList.remove('flipped', 'intent-learn', 'intent-skip');
+      card.style.transform = '';
+      card.style.opacity = '';
+      $('#action-hint').textContent = 'Swipe left or right';
+    }
+
+    function setTab(destination) {
+      $$('.screen').forEach((screen) => screen.classList.remove('active'));
+      $(`#${destination}-screen`).classList.add('active');
+      $$('.tab').forEach((tab) => {
+        const selected = tab.dataset.go === destination;
+        tab.classList.toggle('active', selected);
+        tab.toggleAttribute('aria-current', selected);
+      });
+      if (destination === 'saved') renderSaved();
+      if (destination === 'learn') renderLearn();
+    }
+
+    function flashCard(direction) {
+      const rotation = direction === 'learn' ? 12 : -12;
+      const travel = direction === 'learn' ? 520 : -520;
+      card.style.transform = `translateX(${travel}px) rotate(${rotation}deg)`;
+      card.style.opacity = '0';
+      window.setTimeout(() => { state.index += 1; renderCard(); }, 210);
+    }
+
+    function doAction(action) {
+      const sign = currentSign();
+      const wasSaved = state.saved.has(sign.id);
+      if (action === 'learn') state.saved.add(sign.id);
+      state.lastAction = { action, sign, index: state.index, wasSaved };
+      $('#undo-button').disabled = false;
+      $('#action-hint').textContent = action === 'learn' ? 'Added to today’s learning' : 'Not shown again for 7 days';
+      flashCard(action);
+      showToast(action === 'learn' ? 'Saved to today’s learning' : 'Not now — hidden for 7 days');
+      announce(action === 'learn' ? `${sign.korean} saved to today’s learning.` : `${sign.korean} marked not now.`);
+    }
+
+    function undoLastAction() {
+      if (!state.lastAction) return;
+      const { sign, index, wasSaved } = state.lastAction;
+      state.index = index;
+      if (!wasSaved) state.saved.delete(sign.id);
+      state.lastAction = null;
+      $('#undo-button').disabled = true;
+      $('#toast').classList.remove('show');
+      renderCard();
+      renderSaved();
+      announce('Last action undone.');
+    }
+
+    function showToast(message) {
+      $('#toast-copy').textContent = message;
+      $('#toast').classList.add('show');
+      window.clearTimeout(toastTimer);
+      toastTimer = window.setTimeout(() => $('#toast').classList.remove('show'), 5000);
+    }
+
+    function flipCard() {
+      card.classList.toggle('flipped');
+      const detail = card.classList.contains('flipped');
+      $('#action-hint').textContent = detail ? 'Meaning, audio, and pronunciation' : 'Swipe left or right';
+      announce(detail ? 'Card meaning shown.' : 'Card sign shown.');
+    }
+
+    function renderSaved() {
+      const list = $('#saved-list');
+      const savedSigns = signs.filter((sign) => state.saved.has(sign.id));
+      list.innerHTML = '';
+      $('#saved-empty').hidden = savedSigns.length > 0;
+      list.hidden = savedSigns.length === 0;
+      savedSigns.forEach((sign) => {
+        const button = document.createElement('button');
+        button.className = 'saved-row';
+        button.type = 'button';
+        button.innerHTML = `<span class="thumb"><img src="${sign.image}" alt=""></span><span><strong>${sign.korean} · ${sign.meaning}</strong><span>Ready for review</span></span><span class="row-pill">Due today</span>`;
+        button.addEventListener('click', () => { state.reviewIndex = signs.indexOf(sign); setTab('learn'); });
+        list.appendChild(button);
+      });
+    }
+
+    function reviewSign() {
+      const saved = signs.filter((sign) => state.saved.has(sign.id));
+      if (saved.length) return saved[state.reviewIndex % saved.length];
+      return signs[0];
+    }
+
+    function renderLearn() {
+      const savedCount = state.saved.size;
+      $('#ready-count').textContent = savedCount ? `${savedCount} sign${savedCount > 1 ? 's' : ''}` : '2 signs';
+      $('#ready-copy').textContent = savedCount ? 'Ready to review from your collection' : 'Save a sign to build today’s session';
+      const sign = reviewSign();
+      $('#review-image').src = sign.image;
+      $('#review-image').alt = sign.alt;
+      $('#review-korean').textContent = sign.korean;
+      $('#review-answer').textContent = sign.meaning;
+      $('#show-answer').hidden = false;
+      $('#review-answer').classList.remove('visible');
+      $('#rating-grid').hidden = true;
+      $('#review-card').hidden = false;
+      $('#caught-up').hidden = true;
+    }
+
+    function advanceReview(rating) {
+      const saved = signs.filter((sign) => state.saved.has(sign.id));
+      if (saved.length <= 1) {
+        $('#review-card').hidden = true;
+        $('#caught-up').hidden = false;
+        announce(`Marked ${rating}. You are all caught up.`);
+        return;
+      }
+      state.reviewIndex = (state.reviewIndex + 1) % saved.length;
+      renderLearn();
+      announce(`Marked ${rating}. Next sign ready.`);
+    }
+
+    function showOnboardingStep(step) {
+      const first = step === 1;
+      $('#onboard-one').hidden = !first;
+      $('#onboard-two').hidden = first;
+      $('#onboard-step').textContent = `Step ${step} of 2`;
+      $('#step-one').classList.toggle('active', first);
+      $('#step-two').classList.toggle('active', !first);
+      $('#onboard-next').textContent = first ? 'Continue' : 'Start swiping';
+      $('#onboard-skip').textContent = first ? 'Skip setup' : 'Back';
+    }
+
+    $('#onboard-next').addEventListener('click', () => {
+      if (!$('#onboard-two').hidden) {
+        $('#onboarding').hidden = true;
+        announce('Onboarding complete. Discover signs.');
+      } else showOnboardingStep(2);
+    });
+    $('#onboard-skip').addEventListener('click', () => {
+      if (!$('#onboard-two').hidden) showOnboardingStep(1);
+      else { $('#onboarding').hidden = true; announce('Onboarding skipped. Discover signs.'); }
+    });
+    $$('#category-grid .category-option').forEach((button) => button.addEventListener('click', () => button.classList.toggle('selected')));
+
+    card.addEventListener('click', (event) => {
+      if (suppressClick) { suppressClick = false; return; }
+      if (card.classList.contains('dragging') || event.target.closest('button')) return;
+      flipCard();
+    });
+    $('#flip-back').addEventListener('click', flipCard);
+    $('#info-button').addEventListener('click', flipCard);
+    $('#skip-button').addEventListener('click', () => doAction('skip'));
+    $('#learn-button').addEventListener('click', () => doAction('learn'));
+    $('#undo-button').addEventListener('click', undoLastAction);
+    $('#toast-undo').addEventListener('click', undoLastAction);
+    $('#audio-button').addEventListener('click', (event) => {
+      const button = event.currentTarget;
+      button.classList.add('playing');
+      button.textContent = '▮▮ Playing…';
+      announce('Pronunciation playing.');
+      window.setTimeout(() => { button.classList.remove('playing'); button.textContent = '▶ Play pronunciation'; }, 1000);
+    });
+
+    card.addEventListener('pointerdown', (event) => {
+      if (card.classList.contains('flipped') || event.target.closest('button')) return;
+      pointerStart = { x: event.clientX, y: event.clientY };
+      card.setPointerCapture(event.pointerId);
+      card.classList.add('dragging');
+    });
+    card.addEventListener('pointermove', (event) => {
+      if (!pointerStart) return;
+      const dx = event.clientX - pointerStart.x;
+      const dy = event.clientY - pointerStart.y;
+      const horizontal = Math.abs(dx) > Math.abs(dy) ? dx : 0;
+      card.style.transform = `translateX(${horizontal}px) rotate(${horizontal / 24}deg)`;
+      card.classList.toggle('intent-learn', horizontal > 45);
+      card.classList.toggle('intent-skip', horizontal < -45);
+    });
+    function endDrag(event) {
+      if (!pointerStart) return;
+      const dx = event.clientX - pointerStart.x;
+      pointerStart = null;
+      card.classList.remove('dragging');
+      if (dx > 96) { suppressClick = true; doAction('learn'); }
+      else if (dx < -96) { suppressClick = true; doAction('skip'); }
+      else { card.classList.remove('intent-learn', 'intent-skip'); card.style.transform = ''; }
+    }
+    card.addEventListener('pointerup', endDrag);
+    card.addEventListener('pointercancel', endDrag);
+
+    $$('.tab, [data-go]').forEach((button) => button.addEventListener('click', () => setTab(button.dataset.go)));
+    $('#show-answer').addEventListener('click', () => { $('#show-answer').hidden = true; $('#review-answer').classList.add('visible'); $('#rating-grid').hidden = false; announce('Answer shown. Choose how well you remembered it.'); });
+    $$('#rating-grid .rate').forEach((button) => button.addEventListener('click', () => advanceReview(button.textContent)));
+    $('#reset-review').addEventListener('click', () => { state.reviewIndex = 0; renderLearn(); });
+
+    $('#reminder-setting').addEventListener('click', () => { $('#sheet-backdrop').hidden = false; });
+    $('#not-now').addEventListener('click', () => { $('#sheet-backdrop').hidden = true; announce('Reminder permission postponed.'); });
+    $('#allow-reminders').addEventListener('click', () => { $('#sheet-backdrop').hidden = true; $('#reminder-status').textContent = 'Daily at 7:00 PM'; showToast('Review reminders are on'); announce('Review reminders are on.'); });
+    $('#sheet-backdrop').addEventListener('click', (event) => { if (event.target === event.currentTarget) $('#sheet-backdrop').hidden = true; });
+
+    renderCard();
+    renderSaved();
+  </script>
+</body>
+</html>
