@@ -318,6 +318,12 @@
     .action-button .en, .tab .en { margin-top: 1px; font-size: 10px; }
     .onboard-content { overflow-y: auto; }
     .onboard-content h1 { font-size: 28px; }
+    .place-phrases { border-top: 1px solid #d7e1e8; margin-top: 20px; padding-top: 16px; text-align: left; }
+    .place-phrases h3 { font-size: 19px; margin: 0 0 18px; color: #17365d; }
+    .place-phrases h4 { font-size: 13px; margin: 16px 0 8px; color: #52647a; }
+    .place-phrases ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
+    .place-phrases li { padding: 12px; background: white; border: 1px solid #dfe7ee; border-radius: 12px; font-size: 16px; font-weight: 650; line-height: 1.5; }
+    .card-back > * { flex-shrink: 0; }
     .language-options { display: grid; gap: 8px; margin-top: 18px; }
     .language-options button { padding: 12px 16px; border: 2px solid #d8e1eb; border-radius: 12px; text-align: left; background: white; color: #17365d; font: inherit; font-weight: 700; cursor: pointer; }
     .language-options button[aria-pressed="true"] { border-color: #17365d; background: #eaf1f9; }
@@ -451,6 +457,7 @@
 
   <script src="signswipe-locales.js"></script>
   <script src="signswipe-approved-signs.js"></script>
+  <script src="signswipe-phrases.js"></script>
   <script>
     let selectedLocale = 'en';
     try { const stored = localStorage.getItem('signswipe-locale'); if (signSwipeLocales[stored]) selectedLocale = stored; } catch {}
@@ -531,6 +538,26 @@
     let pronunciationLoading = false;
 
     function currentSign() { return signs[state.index % signs.length]; }
+    function renderPlacePhrases(sign, container) {
+      container.replaceChildren();
+      const group = placePhraseGroups[signPhraseGroup[sign.id]];
+      if (!group) return;
+      const heading = document.createElement('h3');
+      bilingual(heading, phraseLabels[0][0], phraseLabels[0][1]);
+      container.append(heading);
+      for (const [index, kind] of ['words','sentences'].entries()) {
+        const label = document.createElement('h4');
+        bilingual(label, phraseLabels[index+1][0], phraseLabels[index+1][1]);
+        container.append(label);
+        const list = document.createElement('ul');
+        for (const [ko,en] of group[kind]) {
+          const item = document.createElement('li');
+          bilingual(item,ko,en);
+          list.append(item);
+        }
+        container.append(list);
+      }
+    }
     function announce(message) { srStatus.textContent = message; }
 
     function resetPronunciation() {
@@ -607,6 +634,15 @@
       resetPronunciation();
       const sign = currentSign();
       $('#card-image').src = sign.image;
+      let phrases = $('#place-phrases');
+      if (!phrases) {
+        phrases = document.createElement('section');
+        phrases.id = 'place-phrases';
+        phrases.className = 'place-phrases';
+        $('.card-back').append(phrases);
+      }
+      renderPlacePhrases(sign, phrases);
+      $('.card-back').scrollTop = 0;
       $('#card-image').alt = sign.alt;
       $('#back-image').src = sign.image;
       let photoCredit = $('#photo-credit');
@@ -728,6 +764,10 @@
       $('#review-image').alt = sign.alt;
       $('#review-korean').textContent = sign.korean;
       bilingual($('#review-answer'), `${sign.meaningKo}. ${sign.contextKo}`, `${sign.meaning}. ${sign.context}`);
+      const reviewPhrases = document.createElement('section');
+      reviewPhrases.className = 'place-phrases';
+      renderPlacePhrases(sign,reviewPhrases);
+      $('#review-answer').append(reviewPhrases);
       $('#show-answer').hidden = false;
       $('#review-answer').classList.remove('visible');
       $('#rating-grid').hidden = true;
