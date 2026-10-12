@@ -107,17 +107,10 @@
     .screen.active { display: block; }
     .screen::-webkit-scrollbar { display: none; }
 
-    .statusbar {
-      display: flex;
-      height: 53px;
-      align-items: center;
-      justify-content: space-between;
-      padding: 9px 24px 0;
-      color: #0e1b2e;
-      font-size: 12px;
-      font-weight: 800;
+    .screen { padding-top: 42px; }
+    @media (max-width: 720px) {
+      .screen { padding-top: max(8px, env(safe-area-inset-top, 0px)); }
     }
-    .statusbar .marks { letter-spacing: .12em; font-size: 10px; }
 
     .topline { display: flex; align-items: center; justify-content: space-between; padding: 11px 20px 13px; }
     .brand { display: flex; align-items: center; gap: 8px; color: var(--navy); font-size: 21px; font-weight: 900; letter-spacing: -.05em; }
@@ -429,7 +422,6 @@
         <div class="app-main">
           <section class="screen active" id="discover-screen" aria-label="Discover signs">
             <div class="discover">
-              <div class="statusbar"><span>9:41</span><span class="marks">● ● ● ᴡɪꜰɪ ▰</span></div>
               <header class="topline">
                 <div class="brand"><span class="brand-mark" aria-hidden="true">S</span>SignSwipe</div>
                 <span class="progress-label" id="discover-progress">7 of 20</span>
@@ -465,7 +457,6 @@
 
           <section class="screen" id="learn-screen" aria-label="Today’s learning">
             <div class="page">
-              <div class="statusbar"><span>9:41</span><span class="marks">● ● ● ᴡɪꜰɪ ▰</span></div>
               <div class="page-heading"><h2>Recognize</h2><p>Practice what each sign lets you do.</p></div>
               <div class="summary-box"><p class="overline">Ready today</p><strong id="ready-count">2 signs</strong><span id="ready-copy">Saved places to recognize on your trip</span></div>
               <div class="section-title"><h3>Quick recognition</h3><button type="button" id="reset-review">Reset demo</button></div>
@@ -487,7 +478,6 @@
 
           <section class="screen" id="saved-screen" aria-label="Saved signs">
             <div class="page">
-              <div class="statusbar"><span>9:41</span><span class="marks">● ● ● ᴡɪꜰɪ ▰</span></div>
               <div class="page-heading"><h2>Saved places</h2><p>Keep signs that will help during your trip.</p></div>
               <div class="saved-list" id="saved-list" aria-live="polite"></div>
               <section class="empty-state" id="saved-empty"><div><div class="empty-symbol" aria-hidden="true">♡</div><h3>Save places for your trip</h3><p>Swipe right in Discover and the signs you need will be here.</p><button class="primary-wide" type="button" data-go="discover">Browse travel signs</button></div></section>
@@ -496,7 +486,6 @@
 
           <section class="screen" id="profile-screen" aria-label="Profile and settings">
             <div class="page">
-              <div class="statusbar"><span>9:41</span><span class="marks">● ● ● ᴡɪꜰɪ ▰</span></div>
               <div class="page-heading"><h2>Profile</h2><p>Your travel learning, your pace.</p></div>
               <section class="profile-hero"><div class="person"><span class="avatar" aria-hidden="true">G</span><div><strong>Guest learner</strong><span>Connect an account anytime</span></div></div><div class="progress-bar" aria-label="Journey progress"><span></span></div><span>24 signs in your collection</span></section>
               <div class="section-title"><h3>Settings</h3></div>
