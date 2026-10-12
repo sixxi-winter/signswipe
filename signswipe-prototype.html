@@ -347,6 +347,53 @@
     @keyframes landing-ring { 0%,60% { opacity: 0; transform: scale(.5); } 78% { opacity: 1; } 100% { opacity: .65; transform: scale(1.25); } }
     @keyframes welcome-in { 0%,65% { opacity: 0; transform: translateY(8px); } 100% { opacity: 1; transform: translateY(0); } }
     @media (prefers-reduced-motion: reduce) { .arrival-intro { transition: none; } .arrival-plane, .arrival-ring, .arrival-copy, .arrival-destination { animation: none; } .arrival-trail { display: none; } }
+    /* Taegeuk-inspired app theme. Keep arrival styles and inherited tokens untouched. */
+    .app-main, .onboarding, .bottom-tabs, .sheet, .toast, .side-note {
+      --ink: #202124;
+      --navy: #164da0;
+      --navy-2: #202124;
+      --green: #bc2942;
+      --red: #bc2942;
+      --paper: #ffffff;
+      --mist: #f3f5f8;
+      --line: #e3e5e9;
+      --muted: #626773;
+      --warm: #fff1f3;
+      color: var(--ink);
+    }
+    .app-main { background: #fff; }
+    .onboarding { background: linear-gradient(165deg, #fff 65%, #f0f4fc); }
+    .brand, .onboard-logo, .onboard-content h1, .page-heading h2,
+    .feed-meta strong, .profile-hero strong { color: var(--ink); }
+    .brand-mark { border-radius: 50%; background: linear-gradient(150deg, #bc2942 49%, #164da0 51%); }
+    .onboard-logo { display: inline-flex; align-items: center; gap: 9px; }
+    .onboard-logo::before { content: ''; width: 18px; height: 18px; border-radius: 50%; background: linear-gradient(150deg, #bc2942 49%, #164da0 51%); }
+    .step-line span { background: #e9ebef; }
+    .step-line span.active { background: linear-gradient(90deg, #164da0 75%, #bc2942 75%); }
+    .ghost-card { background: #e8edf6; }
+    .card-back { background: linear-gradient(155deg, #fff 50%, #f3f6fc); }
+    .action-button.skip { color: #164da0; background: #edf2fc; border: 1px solid #d7e1f4; box-shadow: none; }
+    .action-button.learn { background: #bc2942; box-shadow: 0 7px 13px #bc294226; }
+    .stamp.skip, .swipe-key div:first-child { color: #164da0; }
+    .stamp.learn, .swipe-key div:last-child { color: #bc2942; }
+    .travel-clue b, .rate[data-rating="gotit"] { color: #164da0; }
+    .primary-wide { box-shadow: 0 6px 16px #164da01a; }
+    .tab { color: #626773; }
+    .tab.active .tab-symbol { background: #edf2fc; box-shadow: inset 0 -2px #bc2942; }
+    .summary-box { position: relative; overflow: hidden; background: #164da0; box-shadow: 0 9px 20px #164da020; border-bottom: 4px solid #bc2942; }
+    .summary-box span { color: #fff; }
+    .progress-bar { background: #edf0f5; }
+    .progress-bar span { background: linear-gradient(90deg, #164da0 70%, #bc2942 70%); }
+    .category-option.selected, .language-options button[aria-pressed="true"] { background: #f0f4fc; border-color: #164da0; box-shadow: inset 0 0 0 1px #164da0; }
+    .language-options button { color: #202124; border-color: #e3e5e9; }
+    .place-phrases { border-color: #e3e5e9; }
+    .place-phrases h3 { color: #202124; }
+    .place-phrases h4 { color: #164da0; }
+    .place-phrases li { border-color: #e3e5e9; border-left: 3px solid #164da0; }
+    .answer { background: #f0f4fc; }
+    .toast { color: white; background: #202124; }
+    .app-main button:focus-visible, .onboarding button:focus-visible,
+    .bottom-tabs button:focus-visible, .sheet button:focus-visible { outline-color: #164da0; }
   </style>
 </head>
 <body>
