@@ -388,6 +388,19 @@
     .toast { color: white; background: #202124; }
     .app-main button:focus-visible, .onboarding button:focus-visible,
     .bottom-tabs button:focus-visible, .sheet button:focus-visible { outline-color: #164da0; }
+    #onboard-one { min-height: 0; overflow-y: auto; padding-bottom: 16px; }
+    #onboard-one h1 { font-size: 29px; line-height: 1.15; }
+    #onboard-one > p { font-size: 14px; margin-top: 12px; }
+    #onboard-one .onboard-art { height: 120px; margin-top: 16px; box-shadow: none; }
+    #onboard-one .onboard-art img { object-fit: contain; opacity: 1; background: white; }
+    #onboard-one .onboard-art::after, #onboard-one .art-word { display: none; }
+    .swipe-guide { display: grid; gap: 10px; margin-top: 16px; }
+    .swipe-guide-row { display: flex; gap: 12px; align-items: center; font-size: 14px; font-weight: 750; }
+    .gesture-icon { display: grid; place-items: center; flex: 0 0 38px; height: 38px; border-radius: 12px; background: #edf2fc; color: #164da0; font-size: 25px; }
+    .gesture-icon.save { background: #fff0f2; color: #bc2942; }
+    .gesture-icon.tap { background: #f0f1f3; color: #202124; font-size: 23px; }
+    #onboard-one #swipe-guide-buttons { font-size: 12px; line-height: 1.5; }
+    .onboard-actions { flex-shrink: 0; }
   </style>
 </head>
 <body>
@@ -509,7 +522,7 @@
         <section class="onboarding" id="onboarding" aria-label="Welcome to SignSwipe">
           <div class="onboard-top"><span class="onboard-logo">SignSwipe</span><span class="step-label" id="onboard-step">Step 1 of 2</span></div>
           <div class="step-line" aria-hidden="true"><span class="active" id="step-one"></span><span id="step-two"></span></div>
-          <div class="onboard-content" id="onboard-one"><h1>Read the sign. Know the place.</h1><p>Swipe through signs you are likely to meet in Korea and learn what is behind the door or around the corner.</p><div class="onboard-art"><img src="assets/signs/gs25-photo.png" alt="A Korean street storefront"><span class="art-word">편의점<br>convenience store</span></div></div>
+          <div class="onboard-content" id="onboard-one"><h1>Read the sign. Know the place.</h1><p id="swipe-intro-copy"></p><div class="onboard-art"><img src="assets/signs/gs25-photo.png" alt="GS25 실제 간판 사진"><span class="art-word">GS25</span></div><div class="swipe-guide"><div class="swipe-guide-row"><span class="gesture-icon" aria-hidden="true">←</span><div id="swipe-guide-left"></div></div><div class="swipe-guide-row"><span class="gesture-icon save" aria-hidden="true">→</span><div id="swipe-guide-right"></div></div><div class="swipe-guide-row"><span class="gesture-icon tap" aria-hidden="true">☝</span><div id="swipe-guide-tap"></div></div></div><p id="swipe-guide-buttons"></p></div>
           <div class="onboard-content" id="onboard-two" hidden><h1>What will you look for?</h1><p>Choose travel situations to shape your first set of signs. You can explore every category later.</p><div class="category-grid" id="category-grid"><button class="category-option selected" type="button">Getting around<span>Subway, exits, maps</span></button><button class="category-option selected" type="button">Essentials<span>Stores, pharmacy, restroom</span></button><button class="category-option" type="button">Eat and drink<span>Restaurants, quick meals, cafés</span></button><button class="category-option" type="button">Travel support<span>Exchange and information</span></button></div></div>
           <div class="onboard-actions"><button class="primary-wide" type="button" id="onboard-next">Continue</button><button class="secondary-wide" type="button" id="onboard-skip">Skip setup</button></div>
         </section>
@@ -1086,6 +1099,11 @@
       $('#onboarding').hidden = false;
       showOnboardingStep(3);
     });
+    bilingual($('#swipe-intro-copy'), '카드에 손가락을 대고 옆으로 밀어 보세요. 이 동작을 스와이프라고 해요.', 'Touch a card and slide it sideways. This is called a swipe.');
+    bilingual($('#swipe-guide-left'), '왼쪽으로 밀기 · 다음 간판', 'Swipe left to skip to the next sign.');
+    bilingual($('#swipe-guide-right'), '오른쪽으로 밀기 · 저장', 'Swipe right to save this place.');
+    bilingual($('#swipe-guide-tap'), '카드 누르기 · 장소와 표현 확인', 'Tap the card to learn about the place and useful phrases.');
+    bilingual($('#swipe-guide-buttons'), '충분히 밀면 넘어가요. 아래의 넘기기·저장 버튼을 눌러도 돼요.', 'Slide far enough to move on, or use the Skip and Save buttons below the card.');
     const copyObserver = new MutationObserver(translateInterface);
     copyObserver.observe(document.querySelector('main'), { childList: true, subtree: true, characterData: true });
     translateInterface();

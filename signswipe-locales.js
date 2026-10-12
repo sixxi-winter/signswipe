@@ -8,6 +8,11 @@ const signSwipeLocales = {
 };
 // English source, Simplified Chinese, Japanese, Taiwan Traditional, Hong Kong Traditional.
 const localeRows = [
+ ['Touch a card and slide it sideways. This is called a swipe.','手指按住卡片并向左右滑动，这就是滑动操作。','カードに指を置いて横に動かします。これがスワイプです。','手指按住卡片並向左右滑動，這就是滑動操作。','用手指按住卡片並向左右滑動，這就是滑動操作。'],
+ ['Swipe left to skip to the next sign.','向左滑，查看下一个招牌。','左にスワイプして次の看板へ。','向左滑，查看下一個招牌。','向左滑，查看下一個招牌。'],
+ ['Swipe right to save this place.','向右滑，保存这个地点。','右にスワイプしてこの場所を保存。','向右滑，儲存這個地點。','向右滑，儲存這個地點。'],
+ ['Tap the card to learn about the place and useful phrases.','点击卡片，了解地点和实用表达。','カードをタップして場所や便利な表現を確認。','點選卡片，了解地點與實用表達。','點按卡片，了解地點及實用句子。'],
+ ['Slide far enough to move on, or use the Skip and Save buttons below the card.','滑动足够远即可翻到下一张，也可使用卡片下方的跳过和保存按钮。','十分にスライドすると次へ進みます。カード下のスキップ・保存ボタンも使えます。','滑動足夠遠即可換到下一張，也可使用卡片下方的略過與儲存按鈕。','滑動足夠遠便會轉到下一張，也可使用卡片下方的略過及儲存按鈕。'],
  ['Welcome to Korea','欢迎来到韩国','韓国へようこそ','歡迎來到韓國','歡迎嚟到韓國'],
  ['Skip intro','跳过开场','イントロをスキップ','略過開場','略過開場'],
  ['Travel signs','旅行中的招牌','旅先の看板','旅行中的招牌','旅途中的招牌'],
