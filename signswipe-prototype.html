@@ -538,6 +538,8 @@
   <script src="signswipe-locales.js"></script>
   <script src="signswipe-approved-signs.js"></script>
   <script src="signswipe-phrases.js"></script>
+  <script src="signswipe-travel-signs.js"></script>
+  <script src="signswipe-phrase-variants.js"></script>
   <script>
     let selectedLocale = 'en';
     try { const stored = localStorage.getItem('signswipe-locale'); if (signSwipeLocales[stored]) selectedLocale = stored; } catch {}
@@ -595,6 +597,7 @@
       }
 ];
     signs.push(...approvedSigns);
+    signs.push(...approvedTravelSigns);
 
     const state = { index: 0, saved: new Set(), lastAction: null, reviewIndex: 0, reviewStarted: false };
     const $ = (selector) => document.querySelector(selector);
