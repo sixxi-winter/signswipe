@@ -328,6 +328,25 @@
     .language-options button { padding: 12px 16px; border: 2px solid #d8e1eb; border-radius: 12px; text-align: left; background: white; color: #17365d; font: inherit; font-weight: 700; cursor: pointer; }
     .language-options button[aria-pressed="true"] { border-color: #17365d; background: #eaf1f9; }
     .language-options small { display: block; margin-top: 3px; font-size: 12px; font-weight: 400; }
+    .arrival-intro { position: absolute; inset: 0; z-index: 100; display: flex; flex-direction: column; align-items: center; justify-content: center; overflow: hidden; background: #fff; transition: opacity .4s ease; }
+    .arrival-intro[hidden] { display: none; }
+    .arrival-intro.leaving { opacity: 0; pointer-events: none; }
+    .arrival-brand { position: absolute; top: 58px; font-size: 16px; font-weight: 850; letter-spacing: -.6px; color: #20394a; }
+    .arrival-stage { position: relative; width: 220px; height: 300px; margin-top: -65px; }
+    .arrival-trail { position: absolute; left: 76px; top: 0; width: 68px; height: 245px; background: linear-gradient(transparent, #c6f4ed); border-radius: 0 0 40px 40px; animation: trail-away 3.2s both; }
+    .arrival-plane { position: absolute; left: 64px; top: 177px; width: 92px; height: 100px; filter: drop-shadow(0 10px 10px #459a9b22); animation: plane-land 3.2s cubic-bezier(.22,.65,.3,1) both; }
+    .arrival-ring { position: absolute; left: 59px; top: 213px; width: 102px; height: 38px; border: 1px solid #b4ded7; border-radius: 50%; animation: landing-ring 3.2s both; }
+    .arrival-destination { position: absolute; top: 280px; width: 100%; text-align: center; color: #7e9895; font-size: 10px; letter-spacing: 3px; animation: welcome-in 3.2s both; }
+    .arrival-copy { position: absolute; top: calc(50% + 150px); text-align: center; padding: 0 20px; animation: welcome-in 3.2s both; }
+    .arrival-copy h2 { margin: 0; color: #20394a; font-size: 22px; letter-spacing: -.8px; }
+    .arrival-copy .en { font-size: 13px; margin-top: 9px; letter-spacing: 0; color: #6a808d; }
+    .arrival-skip { position: absolute; bottom: 35px; padding: 12px 22px; background: transparent; border: 0; color: #6a808d; font-size: 12px; cursor: pointer; }
+    .arrival-skip:focus-visible { outline: 2px solid #378979; outline-offset: 3px; border-radius: 12px; }
+    @keyframes plane-land { 0% { transform: translateY(-265px) scale(.55); opacity: 0; } 12% { opacity: 1; } 70% { transform: translateY(4px) scale(1); } 84%,100% { transform: translateY(0) scale(.92); opacity: 1; } }
+    @keyframes trail-away { 0% { opacity: 0; transform: scaleY(.2); transform-origin: top; } 28%,55% { opacity: .7; } 85%,100% { opacity: 0; } }
+    @keyframes landing-ring { 0%,60% { opacity: 0; transform: scale(.5); } 78% { opacity: 1; } 100% { opacity: .65; transform: scale(1.25); } }
+    @keyframes welcome-in { 0%,65% { opacity: 0; transform: translateY(8px); } 100% { opacity: 1; transform: translateY(0); } }
+    @media (prefers-reduced-motion: reduce) { .arrival-intro { transition: none; } .arrival-plane, .arrival-ring, .arrival-copy, .arrival-destination { animation: none; } .arrival-trail { display: none; } }
   </style>
 </head>
 <body>
@@ -345,6 +364,20 @@
 
     <section class="phone" aria-label="SignSwipe mobile app prototype">
       <div class="app" id="app">
+        <section class="arrival-intro" id="arrival-intro" role="dialog" aria-modal="true" aria-labelledby="arrival-title">
+          <div class="arrival-brand">SignSwipe</div>
+          <div class="arrival-stage" aria-hidden="true">
+            <div class="arrival-trail"></div><div class="arrival-ring"></div>
+            <svg class="arrival-plane" viewBox="0 0 100 110" fill="none">
+              <defs><linearGradient id="plane-paint" x1="25" y1="0" x2="75" y2="110" gradientUnits="userSpaceOnUse"><stop stop-color="#a9ebc3"/><stop offset="1" stop-color="#51beba"/></linearGradient></defs>
+              <path d="M45 12Q50 2 55 12L59 43 91 67Q96 72 92 78L60 66 58 91 69 100 68 105 51 100 32 105 31 100 42 91 40 66 8 78Q4 72 9 67L41 43Z" fill="url(#plane-paint)" transform="rotate(180 50 55)"/>
+              <path d="M45 84Q50 88 55 84" stroke="#277d83" stroke-width="3" stroke-linecap="round"/>
+            </svg>
+            <div class="arrival-destination">ICN · KOREA</div>
+          </div>
+          <div class="arrival-copy"><h2 id="arrival-title">한국에 오신 걸 환영해요</h2></div>
+          <button class="arrival-skip" id="arrival-skip" type="button">건너뛰기</button>
+        </section>
         <div class="app-main">
           <section class="screen active" id="discover-screen" aria-label="Discover signs">
             <div class="discover">
@@ -985,6 +1018,34 @@
     showOnboardingStep(1);
     renderCard();
     renderSaved();
+    // A fresh visit starts with a short arrival; the existing onboarding follows unchanged.
+    const arrival = $('#arrival-intro');
+    bilingual($('#arrival-title'), '한국에 오신 걸 환영해요', 'Welcome to Korea');
+    bilingual($('#arrival-skip'), '건너뛰기', 'Skip intro');
+    const arrivalSiblings = [...arrival.parentElement.children].filter(node => node !== arrival);
+    const priorInert = arrivalSiblings.map(node => node.inert);
+    arrivalSiblings.forEach(node => { node.inert = true; });
+    const reducedArrivalMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;
+    let arrivalFinished = false;
+    let arrivalTimer;
+    function finishArrival() {
+      if (arrivalFinished) return;
+      arrivalFinished = true;
+      clearTimeout(arrivalTimer);
+      arrival.classList.add('leaving');
+      setTimeout(() => {
+        arrival.hidden = true;
+        arrivalSiblings.forEach((node, index) => { node.inert = priorInert[index]; });
+        $('#onboard-next').focus({ preventScroll: true });
+      }, reducedArrivalMotion ? 0 : 400);
+    }
+    $('#arrival-skip').addEventListener('click', finishArrival);
+    arrival.addEventListener('keydown', event => {
+      if (event.key === 'Escape') finishArrival();
+      if (event.key === 'Tab') { event.preventDefault(); $('#arrival-skip').focus(); }
+    });
+    $('#arrival-skip').focus({ preventScroll: true });
+    arrivalTimer = setTimeout(finishArrival, reducedArrivalMotion ? 1500 : 4200);
   </script>
 </body>
 </html>

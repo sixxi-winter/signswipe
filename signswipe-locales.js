@@ -8,6 +8,8 @@ const signSwipeLocales = {
 };
 // English source, Simplified Chinese, Japanese, Taiwan Traditional, Hong Kong Traditional.
 const localeRows = [
+ ['Welcome to Korea','欢迎来到韩国','韓国へようこそ','歡迎來到韓國','歡迎嚟到韓國'],
+ ['Skip intro','跳过开场','イントロをスキップ','略過開場','略過開場'],
  ['Travel signs','旅行中的招牌','旅先の看板','旅行中的招牌','旅途中的招牌'],
  ['What can you do here?','这里可以做什么？','ここでは何ができますか？','這裡可以做什麼？','這裏可以做甚麼？'],
  ['← Back to sign','← 返回招牌','← 看板に戻る','← 返回招牌','← 返回招牌'],
