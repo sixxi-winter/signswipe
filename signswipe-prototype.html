@@ -151,6 +151,7 @@
       -webkit-user-select: none;
     }
     .sign-card.dragging { transition: none; cursor: grabbing; }
+    .sign-card.flipped { touch-action: pan-y; }
     .sign-card.flipped .card-front { opacity: 0; transform: rotateY(92deg); pointer-events: none; }
     .sign-card.flipped .card-back { opacity: 1; transform: rotateY(0deg); pointer-events: auto; }
     .card-front, .card-back { position: absolute; inset: 0; display: flex; flex-direction: column; transition: opacity 200ms ease, transform 220ms ease; backface-visibility: hidden; }
@@ -773,10 +774,20 @@
       const travel = direction === 'learn' ? 520 : -520;
       card.style.transform = `translateX(${travel}px) rotate(${rotation}deg)`;
       card.style.opacity = '0';
-      window.setTimeout(() => { state.index += 1; renderCard(); }, 210);
+      window.setTimeout(() => {
+        state.index += 1;
+        card.style.transition = 'none';
+        renderCard();
+        void card.offsetWidth;
+        card.style.transition = '';
+        swipeAnimating = false;
+      }, 230);
     }
 
+    let swipeAnimating = false;
     function doAction(action) {
+      if (swipeAnimating) return;
+      swipeAnimating = true;
       const sign = currentSign();
       const wasSaved = state.saved.has(sign.id);
       if (action === 'learn') state.saved.add(sign.id);
@@ -789,6 +800,7 @@
     }
 
     function undoLastAction() {
+      if (swipeAnimating) return;
       if (!state.lastAction) return;
       const { sign, index, wasSaved } = state.lastAction;
       state.index = index;
@@ -809,6 +821,7 @@
     }
 
     function flipCard() {
+      if (swipeAnimating) return;
       card.classList.toggle('flipped');
       const detail = card.classList.contains('flipped');
       $('#action-hint').textContent = detail ? 'Place, purpose, clue and pronunciation' : 'Swipe left to skip, right to save';
@@ -914,31 +927,54 @@
     $('#audio-button').addEventListener('click', playPronunciation);
 
     card.addEventListener('pointerdown', (event) => {
-      if (card.classList.contains('flipped') || event.target.closest('button')) return;
-      pointerStart = { x: event.clientX, y: event.clientY };
+      if (swipeAnimating || pointerStart || !event.isPrimary || event.button !== 0 || card.classList.contains('flipped') || event.target.closest('button, a')) return;
+      suppressClick = false;
+      pointerStart = { x: event.clientX, y: event.clientY, id: event.pointerId, lastX: event.clientX, time: event.timeStamp, velocity: 0, axis: null, moved: false };
       card.setPointerCapture(event.pointerId);
       card.classList.add('dragging');
     });
     card.addEventListener('pointermove', (event) => {
-      if (!pointerStart) return;
+      if (!pointerStart || event.pointerId !== pointerStart.id) return;
       const dx = event.clientX - pointerStart.x;
       const dy = event.clientY - pointerStart.y;
-      const horizontal = Math.abs(dx) > Math.abs(dy) ? dx : 0;
+      if (Math.hypot(dx, dy) > 8) pointerStart.moved = true;
+      if (!pointerStart.axis && pointerStart.moved) pointerStart.axis = Math.abs(dx) > Math.abs(dy) * 1.2 ? 'x' : 'y';
+      const dt = event.timeStamp - pointerStart.time;
+      if (dt > 0) pointerStart.velocity = (event.clientX - pointerStart.lastX) / dt;
+      pointerStart.lastX = event.clientX;
+      pointerStart.time = event.timeStamp;
+      if (pointerStart.axis !== 'x') return;
+      const limit = card.offsetWidth * .75;
+      const horizontal = Math.max(-limit, Math.min(limit, dx));
       card.style.transform = `translateX(${horizontal}px) rotate(${horizontal / 24}deg)`;
       card.classList.toggle('intent-learn', horizontal > 45);
       card.classList.toggle('intent-skip', horizontal < -45);
+      // Require three quarters of the card width, regardless of speed or screen edge.
+      if (Math.abs(dx) >= limit) {
+        finishSwipe(dx > 0 ? 'learn' : 'skip');
+      }
     });
-    function endDrag(event) {
+    function finishSwipe(action) {
       if (!pointerStart) return;
-      const dx = event.clientX - pointerStart.x;
+      const gesture = pointerStart;
       pointerStart = null;
-      card.classList.remove('dragging');
-      if (dx > 96) { suppressClick = true; doAction('learn'); }
-      else if (dx < -96) { suppressClick = true; doAction('skip'); }
-      else { card.classList.remove('intent-learn', 'intent-skip'); card.style.transform = ''; }
+      suppressClick = gesture.moved || !!action;
+      card.classList.remove('dragging', 'intent-learn', 'intent-skip');
+      if (card.hasPointerCapture(gesture.id)) card.releasePointerCapture(gesture.id);
+      if (action) doAction(action);
+      else card.style.transform = '';
+    }
+    function endDrag(event) {
+      if (!pointerStart || event.pointerId !== pointerStart.id) return;
+      const dx = event.clientX - pointerStart.x;
+      const threshold = card.offsetWidth * .75;
+      const commit = pointerStart.axis === 'x' && Math.abs(dx) >= threshold;
+      finishSwipe(commit ? (dx > 0 ? 'learn' : 'skip') : null);
     }
     card.addEventListener('pointerup', endDrag);
-    card.addEventListener('pointercancel', endDrag);
+    card.addEventListener('pointercancel', () => finishSwipe(null));
+    card.addEventListener('lostpointercapture', () => finishSwipe(null));
+    window.addEventListener('blur', () => finishSwipe(null));
 
     $$('.tab, [data-go]').forEach((button) => button.addEventListener('click', () => setTab(button.dataset.go)));
     $('#show-answer').addEventListener('click', () => { $('#show-answer').hidden = true; $('#review-answer').classList.add('visible'); $('#rating-grid').hidden = false; announce('Answer shown. Choose how well you remembered it.'); });
