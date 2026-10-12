@@ -450,6 +450,7 @@
   </main>
 
   <script src="signswipe-locales.js"></script>
+  <script src="signswipe-approved-signs.js"></script>
   <script>
     let selectedLocale = 'en';
     try { const stored = localStorage.getItem('signswipe-locale'); if (signSwipeLocales[stored]) selectedLocale = stored; } catch {}
@@ -506,6 +507,7 @@
             "alt": "OLIVE YOUNG lettering and green logo above the entrance"
       }
 ];
+    signs.push(...approvedSigns);
 
     const state = { index: 0, saved: new Set(), lastAction: null, reviewIndex: 0, reviewStarted: false };
     const $ = (selector) => document.querySelector(selector);
@@ -607,6 +609,20 @@
       $('#card-image').src = sign.image;
       $('#card-image').alt = sign.alt;
       $('#back-image').src = sign.image;
+      let photoCredit = $('#photo-credit');
+      if (!photoCredit) {
+        photoCredit = document.createElement('a');
+        photoCredit.id = 'photo-credit';
+        photoCredit.target = '_blank';
+        photoCredit.rel = 'noopener';
+        photoCredit.style.cssText = 'display:block;font-size:11px;margin-top:12px;color:#52647a';
+        $('.card-back').appendChild(photoCredit);
+      }
+      photoCredit.hidden = !sign.sourcePage;
+      if (sign.sourcePage) {
+        photoCredit.href = sign.sourcePage;
+        bilingual(photoCredit, '사진 출처 · 이용조건', 'Photo source and license');
+      }
       bilingual($('#card-meaning'), '여기는 어떤 곳일까요?', 'What kind of place is this?');
       bilingual($('#card-context'), '간판을 보고 생각한 뒤, 눌러서 확인하세요.', 'Look at the sign, then tap to find out.');
       $('#back-korean').textContent = sign.korean;

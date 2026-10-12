@@ -1,0 +1,121 @@
+[
+  {
+    "id": "cu",
+    "name": "CU",
+    "localFile": "assets/sign-review/cu.jpg",
+    "source": "https://commons.wikimedia.org/wiki/File:Convenience_Store_CU_Arirang_Hotel_20120803.jpg",
+    "downloadUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/3/31/Convenience_Store_CU_Arirang_Hotel_20120803.jpg/960px-Convenience_Store_CU_Arirang_Hotel_20120803.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+    "artist": "hyolee2",
+    "license": "CC BY-SA 3.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0",
+    "date": "Taken on 3 August 2012",
+    "status": "approved-2026-10-12"
+  },
+  {
+    "id": "daiso",
+    "name": "다이소",
+    "localFile": "assets/sign-review/daiso.jpg",
+    "source": "https://commons.wikimedia.org/wiki/File:Daiso_Gunja-yeok_branch_20180914_104416.jpg",
+    "downloadUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/c/cc/Daiso_Gunja-yeok_branch_20180914_104416.jpg/960px-Daiso_Gunja-yeok_branch_20180914_104416.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+    "artist": "LERK",
+    "license": "CC BY-SA 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+    "date": "Taken on 14 September 2018 10:44:16 KST (UTC+9)",
+    "status": "approved-2026-10-12"
+  },
+  {
+    "id": "seven",
+    "name": "세븐일레븐",
+    "localFile": "assets/sign-review/seven.jpg",
+    "source": "https://commons.wikimedia.org/wiki/File:7-Eleven_store_Oedae_shop_20180914_090312.jpg",
+    "downloadUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/4/42/7-Eleven_store_Oedae_shop_20180914_090312.jpg/960px-7-Eleven_store_Oedae_shop_20180914_090312.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+    "artist": "LERK",
+    "license": "CC BY-SA 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+    "date": "Taken on 14 September 2018, 09:03:12 KST (UTC+9)",
+    "status": "approved-2026-10-12"
+  },
+  {
+    "id": "ediya",
+    "name": "이디야커피",
+    "localFile": "assets/sign-review/ediya.jpg",
+    "source": "https://commons.wikimedia.org/wiki/File:2020-07-05_things_places_in_south_korea_IMG_2232.jpg",
+    "downloadUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/f/fc/2020-07-05_things_places_in_south_korea_IMG_2232.jpg/960px-2020-07-05_things_places_in_south_korea_IMG_2232.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+    "artist": "Choi Kwang-mo",
+    "license": "CC0",
+    "licenseUrl": "http://creativecommons.org/publicdomain/zero/1.0/deed.en",
+    "date": "2020-07-05 12:15:45",
+    "status": "approved-2026-10-12"
+  },
+  {
+    "id": "paris",
+    "name": "파리바게뜨",
+    "localFile": "assets/sign-review/paris.jpg",
+    "source": "https://commons.wikimedia.org/wiki/File:Paris_Baguette_in_Sokcho.jpg",
+    "downloadUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/2/28/Paris_Baguette_in_Sokcho.jpg/960px-Paris_Baguette_in_Sokcho.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+    "artist": "Bernard Gagnon",
+    "license": "CC0",
+    "licenseUrl": "http://creativecommons.org/publicdomain/zero/1.0/deed.en",
+    "date": "2022-10-09",
+    "status": "approved-2026-10-12"
+  },
+  {
+    "id": "tous",
+    "name": "뚜레쥬르",
+    "localFile": "assets/sign-review/tous.jpg",
+    "source": "https://commons.wikimedia.org/wiki/File:Hapcheon_touslesjours.jpg",
+    "downloadUrl": "https://upload.wikimedia.org/wikipedia/commons/5/59/Hapcheon_touslesjours.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail_unscaled",
+    "artist": "Taken by User:Visviva and released into the public domain.",
+    "license": "Public domain",
+    "date": "2007-01-28",
+    "status": "approved-2026-10-12"
+  },
+  {
+    "id": "lotteria",
+    "name": "롯데리아",
+    "localFile": "assets/sign-review/lotteria.jpg",
+    "source": "https://commons.wikimedia.org/wiki/File:Lotteria_in_Seoul_(2005).jpg",
+    "downloadUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/0/0e/Lotteria_in_Seoul_%282005%29.jpg/960px-Lotteria_in_Seoul_%282005%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+    "artist": "ayustety",
+    "license": "CC BY-SA 2.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/2.0",
+    "date": "Taken on 5 May 2005, 15:09:00",
+    "status": "approved-2026-10-12"
+  },
+  {
+    "id": "emart24",
+    "name": "이마트24",
+    "localFile": "assets/sign-review/emart24.jpg",
+    "source": "https://commons.wikimedia.org/wiki/File:Emart_24_in_Cheonggye_6_ga_underground_shopping_centre_-_%EC%9D%B4%EB%A7%88%ED%8A%B824_%EB%8F%99%EB%8C%80%EB%AC%B8%EC%A0%90.jpg",
+    "downloadUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/5/59/Emart_24_in_Cheonggye_6_ga_underground_shopping_centre_-_%EC%9D%B4%EB%A7%88%ED%8A%B824_%EB%8F%99%EB%8C%80%EB%AC%B8%EC%A0%90.jpg/960px-Emart_24_in_Cheonggye_6_ga_underground_shopping_centre_-_%EC%9D%B4%EB%A7%88%ED%8A%B824_%EB%8F%99%EB%8C%80%EB%AC%B8%EC%A0%90.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+    "artist": "RyuMinjoo",
+    "license": "CC BY-SA 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+    "date": "Taken on 30 July 2026, 16:38",
+    "status": "approved-2026-10-12"
+  },
+  {
+    "id": "baskin",
+    "name": "배스킨라빈스",
+    "localFile": "assets/sign-review/baskin.jpg",
+    "source": "https://commons.wikimedia.org/wiki/File:Baskin_Robbins_Okcheon_Branch_20240730.jpg",
+    "downloadUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/f/f4/Baskin_Robbins_Okcheon_Branch_20240730.jpg/960px-Baskin_Robbins_Okcheon_Branch_20240730.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+    "artist": "LandAndTree",
+    "license": "CC0",
+    "licenseUrl": "http://creativecommons.org/publicdomain/zero/1.0/deed.en",
+    "date": "2024-07-30",
+    "status": "approved-2026-10-12"
+  },
+  {
+    "id": "hana",
+    "name": "하나은행",
+    "localFile": "assets/sign-review/hana.jpg",
+    "source": "https://commons.wikimedia.org/wiki/File:Hana_Bank_Skorea_2010-crop.jpg",
+    "downloadUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/6/64/Hana_Bank_Skorea_2010-crop.jpg/960px-Hana_Bank_Skorea_2010-crop.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+    "artist": "Hana_Bank_Skorea_2010.jpg: Bill Marmie\nderivative work: Nesnad (talk)",
+    "license": "CC BY 2.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by/2.0",
+    "date": "2011-07-01 12:37",
+    "status": "approved-2026-10-12"
+  }
+]
