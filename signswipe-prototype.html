@@ -115,7 +115,6 @@
     .topline { display: flex; align-items: center; justify-content: space-between; padding: 11px 20px 13px; }
     .brand { display: flex; align-items: center; gap: 8px; color: var(--navy); font-size: 21px; font-weight: 900; letter-spacing: -.05em; }
     .brand-mark { display: grid; width: 28px; height: 28px; place-items: center; border-radius: 9px; color: white; background: var(--navy); font-size: 14px; }
-    .progress-label { color: var(--muted); font-size: 13px; font-weight: 750; }
     .icon-text-button { min-height: 40px; border: 0; border-radius: 11px; color: var(--navy); background: transparent; font-size: 13px; font-weight: 800; }
     .icon-text-button:hover { background: rgba(23,54,93,.08); }
 
@@ -437,7 +436,6 @@
             <div class="discover">
               <header class="topline">
                 <div class="brand"><span class="brand-mark" aria-hidden="true">S</span>SignSwipe</div>
-                <span class="progress-label" id="discover-progress">7 of 20</span>
               </header>
               <div class="feed-meta"><strong>Travel signs</strong><span class="feed-count">What can you do here?</span></div>
               <section class="deck" aria-label="Sign card deck">
@@ -543,6 +541,17 @@
   <script src="signswipe-phrases.js"></script>
   <script src="signswipe-travel-signs.js"></script>
   <script src="signswipe-phrase-variants.js"></script>
+  <script src="signswipe-category-signs.js"></script>
+  <script src="signswipe-recent-signs.js"></script>
+  <script src="signswipe-next-signs.js"></script>
+  <script src="signswipe-closeup-signs.js"></script>
+  <script src="signswipe-more-closeup-signs.js"></script>
+  <script src="signswipe-travel-life-signs.js"></script>
+  <script src="signswipe-transit-food-signs.js"></script>
+  <script src="signswipe-shop-food-signs.js"></script>
+  <script src="signswipe-daily-trip-signs.js"></script>
+  <script src="signswipe-city-service-signs.js"></script>
+  <script src="signswipe-shopping-leisure-signs.js"></script>
   <script>
     let selectedLocale = 'en';
     try { const stored = localStorage.getItem('signswipe-locale'); if (signSwipeLocales[stored]) selectedLocale = stored; } catch {}
@@ -601,6 +610,17 @@
 ];
     signs.push(...approvedSigns);
     signs.push(...approvedTravelSigns);
+    signs.push(...approvedCategorySigns);
+    signs.push(...approvedRecentSigns);
+    signs.push(...approvedNextSigns);
+    signs.push(...approvedCloseupSigns);
+    signs.push(...approvedMoreCloseupSigns);
+    signs.push(...approvedTravelLifeSigns);
+    signs.push(...approvedTransitFoodSigns);
+    signs.push(...approvedShopFoodSigns);
+    signs.push(...approvedDailyTripSigns);
+    signs.push(...approvedCityServiceSigns);
+    signs.push(...approvedShoppingLeisureSigns);
     const originalSignOrder = [...signs];
     const categorySignIds = {
       transport: ['airport-transport','airport-taxi','arex-terminal2','gimpo-line5','line2-platform','seoul-transfer'],
@@ -608,6 +628,17 @@
       food: ['ediya','paris','tous','lotteria','baskin'],
       support: ['hana','flight-board']
     };
+    for (const sign of approvedCategorySigns) categorySignIds[sign.category].push(sign.id);
+    for (const sign of approvedRecentSigns) categorySignIds[sign.category].push(sign.id);
+    for (const sign of approvedNextSigns) categorySignIds[sign.category].push(sign.id);
+    for (const sign of approvedCloseupSigns) categorySignIds[sign.category].push(sign.id);
+    for (const sign of approvedMoreCloseupSigns) categorySignIds[sign.category].push(sign.id);
+    for (const sign of approvedTravelLifeSigns) categorySignIds[sign.category].push(sign.id);
+    for (const sign of approvedTransitFoodSigns) categorySignIds[sign.category].push(sign.id);
+    for (const sign of approvedShopFoodSigns) categorySignIds[sign.category].push(sign.id);
+    for (const sign of approvedDailyTripSigns) categorySignIds[sign.category].push(sign.id);
+    for (const sign of approvedCityServiceSigns) categorySignIds[sign.category].push(sign.id);
+    for (const sign of approvedShoppingLeisureSigns) categorySignIds[sign.category].push(sign.id);
     function applyCategoryPriority() {
       const selected = $$('#category-grid .category-option.selected').map(button => button.dataset.category);
       const preferred = new Set(selected.flatMap(category => categorySignIds[category] || []));
@@ -747,6 +778,8 @@
     function renderCard() {
       resetPronunciation();
       const sign = currentSign();
+      $('#card-image').referrerPolicy = 'no-referrer';
+      $('#back-image').referrerPolicy = 'no-referrer';
       $('#card-image').src = sign.image;
       let phrases = $('#place-phrases');
       if (!phrases) {
@@ -780,7 +813,6 @@
       bilingual($('#back-context'), sign.contextKo, sign.context);
       bilingual($('#back-clue'), sign.clueKo, sign.clue);
       $('#romanization').textContent = sign.romanization;
-      $('#discover-progress').textContent = `${state.index % signs.length + 1} of ${signs.length}`;
       card.classList.remove('flipped', 'intent-learn', 'intent-skip');
       card.style.transform = '';
       card.style.opacity = '';
@@ -868,7 +900,7 @@
         const button = document.createElement('button');
         button.className = 'saved-row';
         button.type = 'button';
-        button.innerHTML = `<span class="thumb"><img src="${sign.image}" alt=""></span><span><strong>${sign.korean}</strong><span class="saved-meaning"></span></span><span class="row-pill">Saved</span>`;
+        button.innerHTML = `<span class="thumb"><img src="${sign.image}" referrerpolicy="no-referrer" alt=""></span><span><strong>${sign.korean}</strong><span class="saved-meaning"></span></span><span class="row-pill">Saved</span>`;
         bilingual(button.querySelector('.saved-meaning'), sign.meaningKo, sign.meaning);
         button.addEventListener('click', () => { state.reviewIndex = signs.filter(item => state.saved.has(item.id)).indexOf(sign); setTab('learn'); });
         list.appendChild(button);
@@ -886,6 +918,7 @@
       $('#ready-count').textContent = `${savedCount}`;
       $('#ready-copy').textContent = savedCount ? 'Ready to recognize from your saved places' : 'Save a place to build your recognition session';
       const sign = reviewSign();
+      $('#review-image').referrerPolicy = 'no-referrer';
       $('#review-image').src = sign.image;
       $('#review-image').alt = sign.alt;
       $('#review-korean').textContent = sign.korean;
