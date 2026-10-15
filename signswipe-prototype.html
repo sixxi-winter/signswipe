@@ -957,7 +957,7 @@
       $('#onboard-three').hidden = step !== 3;
       $('#onboard-step').textContent = `${step} / 3`;
       $('#step-one').classList.toggle('active', first);
-      $('#step-two').classList.toggle('active', step >= 2);
+      $('#step-two').classList.toggle('active', step === 2);
       $('#step-three').classList.toggle('active', step === 3);
       bilingual($('#onboard-next'), step === 3 ? '완료' : '계속', step === 3 ? 'Done' : 'Continue');
       bilingual($('#onboard-skip'), first ? '바로 시작' : '뒤로', first ? 'Skip setup' : 'Back');
