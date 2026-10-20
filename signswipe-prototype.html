@@ -951,6 +951,27 @@
 
     let onboardingStep = 1;
     let editingLanguage = false;
+    const onboardingStorageKey = 'signswipe:onboarding:v1';
+    function rememberOnboarding() {
+      const categories = $$('#category-grid .category-option.selected').map(button => button.dataset.category);
+      try { localStorage.setItem(onboardingStorageKey, JSON.stringify({ completed: true, categories })); } catch {}
+    }
+    function restoreOnboarding() {
+      try {
+        const saved = JSON.parse(localStorage.getItem(onboardingStorageKey));
+        if (!saved?.completed) return false;
+        if (Array.isArray(saved.categories)) {
+          $$('#category-grid .category-option').forEach(button => {
+            const selected = saved.categories.includes(button.dataset.category);
+            button.classList.toggle('selected', selected);
+            button.setAttribute('aria-pressed', String(selected));
+          });
+        }
+        $('#onboarding').hidden = true;
+        applyCategoryPriority();
+        return true;
+      } catch { return false; }
+    }
     function showOnboardingStep(step) {
       onboardingStep = step;
       const first = step === 1;
@@ -969,6 +990,7 @@
     $('#onboard-next').addEventListener('click', () => {
       if (onboardingStep === 3) {
         if (!editingLanguage) applyCategoryPriority();
+        rememberOnboarding();
         $('#onboarding').hidden = true;
         editingLanguage = false;
         announce('Onboarding complete. Discover signs.');
@@ -1181,6 +1203,7 @@
     translateInterface();
     selectLocale(selectedLocale);
     showOnboardingStep(1);
+    restoreOnboarding();
     renderCard();
     renderSaved();
     // A fresh visit starts with a short arrival; the existing onboarding follows unchanged.
@@ -1201,7 +1224,8 @@
       setTimeout(() => {
         arrival.hidden = true;
         arrivalSiblings.forEach((node, index) => { node.inert = priorInert[index]; });
-        $('#onboard-next').focus({ preventScroll: true });
+        const focusTarget = $('#onboarding').hidden ? $('.tab.active') : $('#onboard-next');
+        focusTarget?.focus({ preventScroll: true });
       }, reducedArrivalMotion ? 0 : 400);
     }
     $('#arrival-skip').addEventListener('click', finishArrival);

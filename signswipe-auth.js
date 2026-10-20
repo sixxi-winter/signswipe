@@ -108,6 +108,11 @@
     if (oldId !== userId) state.reviewIndex = 0;
     refresh();
     if (!userId) { message(10); return; }
+    // Migrate existing signed-in users who finished setup before completion was persisted.
+    if (!editingLanguage && !swipeAnimating) {
+      rememberOnboarding();
+      $('#onboarding').hidden = true;
+    }
     for (const id of guest) pending[id] = true;
     // Persist the import before clearing guest storage, so a failed request can retry safely.
     if (write(savedKey(userId), [...state.saved]) && write(pendingKey(userId), pending)) write(savedKey(null), []);
@@ -137,6 +142,8 @@
   async function login(provider) {
     if (!ready || busy) return;
     busy = true; persist(); refresh(); message(14);
+    rememberOnboarding();
+    try { sessionStorage.setItem('signswipe:oauth-return', String(Date.now())); } catch {}
     try {
       const redirectTo = location.origin + location.pathname;
       const { error } = await client.auth.signInWithOAuth({provider,options:{redirectTo}});
@@ -165,6 +172,15 @@
       }
       const {data,error}=await client.auth.getSession(); if(error)throw error;
       ready=true;await hydrate(data.session?.user);
+      try {
+        const started = Number(sessionStorage.getItem('signswipe:oauth-return'));
+        if (started && Date.now()-started >= 0 && Date.now()-started < 60*60*1000) {
+          $('#onboarding').hidden = true;
+          setTab('profile');
+          if (params.has('error')) dialog.showModal();
+        }
+        sessionStorage.removeItem('signswipe:oauth-return');
+      } catch {}
       if (params.has('error')) message(12);
       client.auth.onAuthStateChange((event,session)=>{
         // Do not await Supabase requests inside its auth callback.
