@@ -853,6 +853,7 @@
       const sign = currentSign();
       const wasSaved = state.saved.has(sign.id);
       if (action === 'learn') state.saved.add(sign.id);
+      window.dispatchEvent(new Event('signswipe:saved-change'));
       state.lastAction = { action, sign, index: state.index, wasSaved };
       $('#undo-button').disabled = false;
       $('#action-hint').textContent = action === 'learn' ? 'Saved for your trip' : 'Skipped for now';
@@ -867,6 +868,7 @@
       const { sign, index, wasSaved } = state.lastAction;
       state.index = index;
       if (!wasSaved) state.saved.delete(sign.id);
+      window.dispatchEvent(new Event('signswipe:saved-change'));
       state.lastAction = null;
       $('#undo-button').disabled = true;
       $('#toast').classList.remove('show');
@@ -1210,5 +1212,7 @@
     $('#arrival-skip').focus({ preventScroll: true });
     arrivalTimer = setTimeout(finishArrival, reducedArrivalMotion ? 1500 : 4200);
   </script>
+  <script src="signswipe-auth-config.js"></script>
+  <script src="signswipe-auth.js"></script>
 </body>
 </html>
