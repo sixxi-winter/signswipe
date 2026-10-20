@@ -2,3 +2,5 @@
 .env.*
 !.env.example
 node_modules/
+assets/audio/*.tmp
+signswipe-audio-files.js.tmp

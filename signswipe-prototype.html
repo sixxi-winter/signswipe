@@ -383,6 +383,14 @@
     .place-phrases h3 { color: #202124; }
     .place-phrases h4 { color: #164da0; }
     .place-phrases li { border-color: #e3e5e9; border-left: 3px solid #164da0; }
+    .place-phrases li:has(.phrase-audio) { padding: 0; }
+    .phrase-audio { display:flex; align-items:center; gap:12px; width:100%; min-height:52px; padding:12px; border:0; border-radius:10px; color:inherit; background:transparent; font:inherit; line-height:inherit; text-align:left; }
+    .phrase-copy { flex:1; min-width:0; }
+    .phrase-copy .en { display:block; }
+    .phrase-speaker { display:grid; place-items:center; flex:0 0 36px; height:36px; border-radius:50%; color:#164da0; background:#eef3fc; font-size:14px; }
+    .phrase-audio.playing { background:#edf4ff; box-shadow:inset 0 0 0 2px #164da0; }
+    .phrase-audio.playing .phrase-speaker { color:white; background:#164da0; }
+    .phrase-audio[data-audio-source="device"].playing .phrase-copy::after { content:'기기 한국어 음성 · Device Korean voice'; display:block; margin-top:5px; font-size:10px; color:#52647a; }
     .answer { background: #f0f4fc; }
     .toast { color: white; background: #202124; }
     .app-main button:focus-visible, .onboarding button:focus-visible,
@@ -552,6 +560,8 @@
   <script src="signswipe-daily-trip-signs.js"></script>
   <script src="signswipe-city-service-signs.js"></script>
   <script src="signswipe-shopping-leisure-signs.js"></script>
+  <script src="signswipe-audio-files.js"></script>
+  <script src="signswipe-audio.js"></script>
   <script>
     let selectedLocale = 'en';
     try { const stored = localStorage.getItem('signswipe-locale'); if (signSwipeLocales[stored]) selectedLocale = stored; } catch {}
@@ -560,7 +570,6 @@
       const prefix = signs?.find(sign => text === `${sign.meaning}. ${sign.context}`);
       return prefix ? `${translated(prefix.meaning)}. ${translated(prefix.context)}` : text;
     }
-    const TYPECAST_PRONUNCIATION_ENDPOINT = 'http://127.0.0.1:8787/api/typecast/pronunciation';
     const signs = [
       {
             "id": "gs25",
@@ -678,9 +687,6 @@
     let toastTimer;
     let pointerStart = null;
     let suppressClick = false;
-    let pronunciationAudio = null;
-    let pronunciationUrl = null;
-    let pronunciationLoading = false;
 
     function currentSign() { return signs[state.index % signs.length]; }
     function renderPlacePhrases(sign, container) {
@@ -697,7 +703,22 @@
         const list = document.createElement('ul');
         for (const [ko,en] of group[kind]) {
           const item = document.createElement('li');
-          bilingual(item,ko,en);
+          const button = document.createElement('button');
+          button.type = 'button';
+          button.className = 'phrase-audio';
+          button.dataset.spoken = ko;
+          button.setAttribute('aria-label', `${ko} 발음 듣기`);
+          button.setAttribute('aria-pressed', 'false');
+          const copy = document.createElement('span');
+          copy.className = 'phrase-copy';
+          bilingual(copy,ko,en);
+          const speaker = document.createElement('span');
+          speaker.className = 'phrase-speaker';
+          speaker.setAttribute('aria-hidden','true');
+          speaker.textContent = '▶';
+          button.append(copy,speaker);
+          button.addEventListener('click', () => signSwipeSpeech.play(ko,button));
+          item.append(button);
           list.append(item);
         }
         container.append(list);
@@ -706,73 +727,12 @@
     function announce(message) { srStatus.textContent = message; }
 
     function resetPronunciation() {
-      const button = $('#audio-button');
-      if (pronunciationAudio) {
-        pronunciationAudio.pause();
-        pronunciationAudio.src = '';
-        pronunciationAudio = null;
-      }
-      if (pronunciationUrl) {
-        URL.revokeObjectURL(pronunciationUrl);
-        pronunciationUrl = null;
-      }
-      pronunciationLoading = false;
-      button.disabled = false;
-      button.classList.remove('playing');
-      bilingual(button, '▶ 발음 듣기', 'Play pronunciation');
-      button.setAttribute('aria-label', 'Play pronunciation');
+      signSwipeSpeech.reset();
+      bilingual($('#audio-button'), '▶ 발음 듣기', 'Play pronunciation');
     }
 
-    async function playPronunciation() {
-      const button = $('#audio-button');
-      if (pronunciationLoading) return;
-      if (pronunciationAudio && !pronunciationAudio.paused) {
-        resetPronunciation();
-        announce('Pronunciation stopped.');
-        return;
-      }
-
-      const sign = currentSign();
-      pronunciationLoading = true;
-      button.disabled = true;
-      button.classList.add('playing');
-      bilingual(button, '음성 불러오는 중…', 'Loading voice…');
-      button.setAttribute('aria-label', `Loading ${sign.korean} pronunciation`);
-
-      try {
-        const response = await fetch(TYPECAST_PRONUNCIATION_ENDPOINT, {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ text: sign.spoken })
-        });
-        if (!response.ok) {
-          const error = await response.json().catch(() => ({}));
-          throw new Error(error.error || 'Pronunciation is unavailable.');
-        }
-        const audioBlob = await response.blob();
-        if (!audioBlob.size || !audioBlob.type.startsWith('audio/')) {
-          throw new Error('The voice service did not return audio.');
-        }
-        pronunciationUrl = URL.createObjectURL(audioBlob);
-        pronunciationAudio = new Audio(pronunciationUrl);
-        pronunciationAudio.addEventListener('ended', resetPronunciation, { once: true });
-        pronunciationAudio.addEventListener('error', () => {
-          resetPronunciation();
-          showToast('Could not play the generated audio');
-          announce('Pronunciation could not be played.');
-        }, { once: true });
-        pronunciationLoading = false;
-        button.disabled = false;
-        bilingual(button, '■ 재생 중지', 'Stop pronunciation');
-        button.setAttribute('aria-label', `Stop ${sign.korean} pronunciation`);
-        await pronunciationAudio.play();
-        announce(`${sign.korean} pronunciation playing.`);
-      } catch (error) {
-        resetPronunciation();
-        const message = error instanceof Error ? error.message : 'Pronunciation is unavailable.';
-        showToast(message);
-        announce(`Pronunciation unavailable. ${message}`);
-      }
+    function playPronunciation() {
+      return signSwipeSpeech.play(currentSign().spoken, $('#audio-button'), {main:true});
     }
 
     function renderCard() {
@@ -820,6 +780,7 @@
     }
 
     function setTab(destination) {
+      resetPronunciation();
       $$('.screen').forEach((screen) => screen.classList.remove('active'));
       $(`#${destination}-screen`).classList.add('active');
       $$('.tab').forEach((tab) => {
@@ -916,6 +877,7 @@
     }
 
     function renderLearn() {
+      resetPronunciation();
       const savedCount = state.saved.size;
       $('#ready-count').textContent = `${savedCount}`;
       $('#ready-copy').textContent = savedCount ? 'Ready to recognize from your saved places' : 'Save a place to build your recognition session';

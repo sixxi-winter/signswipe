@@ -12,6 +12,25 @@
 
 ## Typecast 발음 재생
 
+간판의 발음 듣기와 단어·문장 행을 누르면 한국어 음성을 재생합니다. 다른 항목을 누르면 이전 재생은 멈춥니다. 미리 만든 은경 MP3를 우선 재생하고, 파일이 없는 표현은 실행 중인 음성 서버에서 생성한 뒤 디스크에 보관합니다. 은경 파일과 음성 서버가 모두 없을 때는 기기 한국어 음성을 사용하며 재생 중임을 별도로 표시합니다.
+
+Git에서 제외한 `.env`에 `TYPECAST_API_KEY`를 설정했다면 다음 명령으로 음성 서버를 실행합니다.
+
+```bash
+node --env-file=.env typecast-server.mjs
+```
+
+음성 서버 실행 후 샘플 10개 또는 전체 음성을 미리 만들 수 있습니다. 생성은 Typecast API 크레딧을 사용하며, 이미 생성된 문장은 재사용합니다.
+
+```bash
+node generate-signswipe-audio.mjs --list --limit=10
+node generate-signswipe-audio.mjs --limit=10
+# 전체 생성은 크레딧과 샘플 발음을 확인한 뒤 실행
+node generate-signswipe-audio.mjs --all
+```
+
+파일은 `assets/audio/`에, 한국어별 파일 경로는 `signswipe-audio-files.js`에 저장됩니다. 현재 대표 10개 파일을 포함합니다.
+
 `signswipe-prototype.html`의 카드 뒷면 **Play pronunciation** 버튼은 Typecast의 한국어 **은경** 음성으로 현재 간판 단어를 재생합니다. 브라우저에 API 키를 넣지 않기 위해 `typecast-server.mjs`가 로컬 API 프록시 역할을 합니다.
 
 1. Typecast API 키를 현재 터미널 세션에만 설정합니다. 키는 저장소나 HTML 파일에 저장하지 마세요.
