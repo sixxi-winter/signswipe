@@ -8,6 +8,10 @@ const signSwipeLocales = {
 };
 // English source, Simplified Chinese, Japanese, Taiwan Traditional, Hong Kong Traditional.
 const localeRows = [
+ ['Search sign names or descriptions','搜索招牌名称或说明','看板の名前や説明を検索','搜尋招牌名稱或說明','搜尋招牌名稱或說明'],
+ ['Clear search','清除搜索','検索をクリア','清除搜尋','清除搜尋'],
+ ['Close','关闭','閉じる','關閉','關閉'],
+ ['No results. Try another name or description.','没有结果。请尝试其他名称或说明。','見つかりません。別の名前や説明で検索してください。','沒有結果。請嘗試其他名稱或說明。','沒有結果。請試試其他名稱或說明。'],
  ['Selected categories come first, alternating when you choose several. Other signs follow. Select none for the default order.','优先显示所选类别；多选时交替显示，其他招牌随后显示。不选则使用默认顺序。','選んだカテゴリーを先に、複数なら交互に表示します。ほかの看板も続きます。未選択なら通常の順番です。','優先顯示所選類別；複選時交替顯示，其他招牌接續顯示。未選則使用預設順序。','優先顯示所選類別；選多項時交替顯示，其他招牌隨後顯示。不選則使用預設次序。'],
  ['Selected categories come first. Choose several or none for the default order. All other signs follow.','优先显示所选类别的招牌。可多选；不选则按默认顺序显示，其他招牌随后显示。','選んだカテゴリーの看板を先に表示します。複数選択も可能です。未選択なら通常の順番で、ほかの看板も続けて見られます。','優先顯示所選類別的招牌。可複選；未選則按預設順序顯示，其他招牌接續顯示。','優先顯示所選類別的招牌。可選多項；不選則按預設次序顯示，其他招牌隨後顯示。'],
  ['Touch a card and slide it sideways. This is called a swipe.','手指按住卡片并向左右滑动，这就是滑动操作。','カードに指を置いて横に動かします。これがスワイプです。','手指按住卡片並向左右滑動，這就是滑動操作。','用手指按住卡片並向左右滑動，這就是滑動操作。'],

@@ -209,6 +209,14 @@
     .saved-row, .setting-row { display: grid; width: 100%; grid-template-columns: auto 1fr auto; gap: 12px; align-items: center; padding: 12px; border: 0; border-bottom: 1px solid var(--line); color: var(--ink); background: #fff; text-align: left; }
     .saved-row:last-child, .setting-row:last-child { border-bottom: 0; }
     .saved-row:hover, .setting-row:hover { background: #f7f9fb; }
+    .saved-search { margin: 0 20px 16px; }
+    .saved-search label { display: block; font-weight: 750; margin-bottom: 8px; }
+    .saved-search input { width: 100%; min-height: 48px; border: 1px solid var(--line); border-radius: 12px; padding: 12px; font: inherit; }
+    .saved-search button, #saved-detail-close { border: 0; border-radius: 10px; padding: 10px; background: var(--navy); color: white; margin-top: 8px; }
+    #saved-search-status { font-size: 14px; color: var(--muted); }
+    #saved-detail { width: min(390px, calc(100vw - 32px)); max-height: 85dvh; overflow-y: auto; border: 0; border-radius: 22px; padding: 20px; color: var(--ink); }
+    #saved-detail::backdrop { background: rgba(0,0,0,.5); }
+    #saved-detail-image { width: 100%; max-height: 230px; object-fit: contain; border-radius: 12px; margin-top: 14px; }
     .thumb { width: 50px; height: 50px; overflow: hidden; border-radius: 12px; background: #dce5eb; }
     .thumb img { width: 100%; height: 100%; object-fit: cover; }
     .saved-row strong, .setting-row strong { display: block; color: var(--navy); font-size: 15px; }
@@ -498,7 +506,8 @@
           <section class="screen" id="saved-screen" aria-label="Saved signs">
             <div class="page">
               <div class="page-heading"><h2>Saved places</h2><p>Keep signs that will help during your trip.</p></div>
-              <div class="saved-list" id="saved-list" aria-live="polite"></div>
+              <div class="saved-search"><label for="saved-query" id="saved-search-label">간판 이름 또는 설명 검색</label><input id="saved-query" type="search" placeholder="GS25, 편의점, pharmacy…" autocomplete="off"><button type="button" id="saved-search-clear">검색 지우기</button><p id="saved-search-status" role="status" aria-live="polite"></p></div>
+              <div class="saved-list" id="saved-list"></div>
               <section class="empty-state" id="saved-empty"><div><div class="empty-symbol" aria-hidden="true">♡</div><h3>Save places for your trip</h3><p>Swipe right in Discover and the signs you need will be here.</p><button class="primary-wide" type="button" data-go="discover">Browse travel signs</button></div></section>
             </div>
           </section>
@@ -535,6 +544,7 @@
 
         <div class="toast" id="toast" role="status"><span id="toast-copy">Saved to today’s learning</span><button type="button" id="toast-undo">Undo</button></div>
         <div class="sheet-backdrop" id="sheet-backdrop" hidden><section class="sheet" role="dialog" aria-modal="true" aria-labelledby="sheet-title"><div class="sheet-handle"></div><div class="sheet-icon" aria-hidden="true">◷</div><h2 id="sheet-title">Keep your signs fresh</h2><p>Get one reminder when saved signs are ready to review. You can change the time later.</p><div class="sheet-actions"><button class="primary-wide" type="button" id="allow-reminders">Turn on reminders</button><button class="secondary-wide" type="button" id="not-now">Not now</button></div></section></div>
+        <dialog id="saved-detail" aria-labelledby="saved-detail-title"><button type="button" id="saved-detail-close" autofocus>닫기</button><img id="saved-detail-image" alt=""><h2 id="saved-detail-title"></h2><p id="saved-detail-meaning"></p><p id="saved-detail-context"></p><p id="saved-detail-clue"></p><section id="saved-detail-phrases" class="place-phrases"></section></dialog>
         <div class="sr-status" id="sr-status" aria-live="polite"></div>
       </div>
     </section>
@@ -853,19 +863,49 @@
       announce(detail ? 'Place details shown.' : 'Sign shown.');
     }
 
+    // Search all supported translations, regardless of the current display language.
+    function normalizeSearch(text) { return String(text || '').normalize('NFKC').toLowerCase().replace(/\s+/g, ''); }
+    function savedSearchText(sign) {
+      const fields = [sign.korean, sign.spoken, sign.romanization, sign.meaningKo, sign.meaning, sign.contextKo, sign.context, sign.clueKo, sign.clue];
+      return normalizeSearch(fields.flatMap(value => [value, ...Object.values(signSwipeTranslations[value] || {})]).join(' '));
+    }
+    const savedSearchIndex = new Map(signs.map(sign => [sign.id, savedSearchText(sign)]));
+    function openSavedDetail(sign) {
+      resetPronunciation();
+      $('#saved-detail-image').src = sign.image;
+      $('#saved-detail-image').alt = sign.alt;
+      $('#saved-detail-image').referrerPolicy = 'no-referrer';
+      $('#saved-detail-title').textContent = sign.korean;
+      bilingual($('#saved-detail-meaning'), sign.meaningKo, sign.meaning);
+      bilingual($('#saved-detail-context'), sign.contextKo, sign.context);
+      bilingual($('#saved-detail-clue'), sign.clueKo, sign.clue);
+      renderPlacePhrases(sign, $('#saved-detail-phrases'));
+      $('#saved-detail').showModal();
+    }
+    $('#saved-query').addEventListener('input', renderSaved);
+    $('#saved-search-clear').addEventListener('click', () => { $('#saved-query').value = ''; renderSaved(); $('#saved-query').focus(); });
+    $('#saved-detail-close').addEventListener('click', () => $('#saved-detail').close());
+    $('#saved-detail').addEventListener('close', resetPronunciation);
+    bilingual($('#saved-search-label'), '간판 이름 또는 설명 검색', 'Search sign names or descriptions');
+    bilingual($('#saved-search-clear'), '검색 지우기', 'Clear search');
+    bilingual($('#saved-detail-close'), '닫기', 'Close');
     function renderSaved() {
       const list = $('#saved-list');
       const savedSigns = signs.filter((sign) => state.saved.has(sign.id));
+      const query = normalizeSearch($('#saved-query').value);
+      const matches = savedSigns.filter(sign => !query || savedSearchIndex.get(sign.id).includes(query));
       list.innerHTML = '';
       $('#saved-empty').hidden = savedSigns.length > 0;
-      list.hidden = savedSigns.length === 0;
-      savedSigns.forEach((sign) => {
+      list.hidden = matches.length === 0;
+      $('#saved-search-status').hidden = !query;
+      bilingual($('#saved-search-status'), matches.length ? `검색 결과 ${matches.length}개` : '검색 결과가 없어요. 다른 이름이나 설명으로 검색해 보세요.', matches.length ? `${matches.length} results` : 'No results. Try another name or description.');
+      matches.forEach((sign) => {
         const button = document.createElement('button');
         button.className = 'saved-row';
         button.type = 'button';
         button.innerHTML = `<span class="thumb"><img src="${sign.image}" referrerpolicy="no-referrer" alt=""></span><span><strong>${sign.korean}</strong><span class="saved-meaning"></span></span><span class="row-pill">Saved</span>`;
         bilingual(button.querySelector('.saved-meaning'), sign.meaningKo, sign.meaning);
-        button.addEventListener('click', () => { state.reviewIndex = signs.filter(item => state.saved.has(item.id)).indexOf(sign); setTab('learn'); });
+        button.addEventListener('click', () => openSavedDetail(sign));
         list.appendChild(button);
       });
     }
