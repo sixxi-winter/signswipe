@@ -214,7 +214,10 @@
     .saved-search input { width: 100%; min-height: 48px; border: 1px solid var(--line); border-radius: 12px; padding: 12px; font: inherit; }
     .saved-search button, #saved-detail-close { border: 0; border-radius: 10px; padding: 10px; background: var(--navy); color: white; margin-top: 8px; }
     #saved-search-status { font-size: 14px; color: var(--muted); }
-    #saved-detail { width: min(390px, calc(100vw - 32px)); max-height: 85dvh; overflow-y: auto; border: 0; border-radius: 22px; padding: 20px; color: var(--ink); }
+    #saved-detail { width: min(430px, calc(100vw - 32px)); max-height: 92dvh; overflow: visible; border: 0; padding: 0; background: transparent; color: var(--ink); }
+    .saved-detail-toolbar { display: flex; justify-content: flex-end; padding-bottom: 8px; }
+    #saved-detail-close { margin: 0; min-width: 64px; min-height: 44px; box-shadow: 0 3px 12px #0003; }
+    .saved-detail-content { max-height: calc(92dvh - 80px); overflow-y: auto; overscroll-behavior: contain; -webkit-overflow-scrolling: touch; border-radius: 22px; padding: 20px; background: white; }
     #saved-detail::backdrop { background: rgba(0,0,0,.5); }
     #saved-detail-image { width: 100%; max-height: 230px; object-fit: contain; border-radius: 12px; margin-top: 14px; }
     .thumb { width: 50px; height: 50px; overflow: hidden; border-radius: 12px; background: #dce5eb; }
@@ -229,6 +232,11 @@
 
     .review-card { margin: 0 20px; padding: 19px; border-radius: 22px; background: #fff; box-shadow: 0 8px 22px rgba(18,42,68,.10); }
     .review-card img { width: 100%; height: 170px; border-radius: 15px; object-fit: cover; }
+    .review-list { display: grid; gap: 16px; padding-bottom: 24px; }
+    .review-list-item { display: block; width: calc(100% - 40px); border: 1px solid var(--line); text-align: left; font: inherit; color: var(--ink); cursor: pointer; }
+    .review-list-item img { object-fit: contain; background: #f4f5f7; }
+    .review-list-item h3 { margin: 12px 0 6px; color: var(--navy); font-size: 22px; }
+    .review-list-item p { margin: 0 0 12px; }
     .review-card .quiz-korean { margin: 17px 0 4px; color: var(--navy); font-size: 33px; font-weight: 900; letter-spacing: -.08em; }
     .review-card .quiz-prompt { margin: 0 0 16px; color: var(--muted); font-size: 13px; }
     .primary-wide { width: 100%; min-height: 54px; border: 0; border-radius: 16px; color: #fff; background: var(--navy); font-size: 15px; font-weight: 900; }
@@ -485,20 +493,7 @@
           <section class="screen" id="learn-screen" aria-label="Today’s learning">
             <div class="page">
               <div class="page-heading"><h2>Recognize</h2><p>Practice what each sign lets you do.</p></div>
-              <div class="summary-box"><p class="overline">Ready today</p><strong id="ready-count">2 signs</strong><span id="ready-copy">Saved places to recognize on your trip</span></div>
-              <div class="section-title"><h3>Quick recognition</h3><button type="button" id="reset-review">Reset demo</button></div>
-              <section class="review-card" id="review-card">
-                <img id="review-image" src="assets/signs/gs25-photo.png" alt="A public restroom pictogram inside a Seoul transit station">
-                <p class="quiz-korean" id="review-korean">화장실</p>
-                <p class="quiz-prompt">What can you do at this sign?</p>
-                <button class="primary-wide" type="button" id="show-answer">Show answer</button>
-                <div class="answer" id="review-answer">Restroom</div>
-                <div class="rating-grid" id="rating-grid" hidden>
-                  <button class="rate" data-rating="forgot" type="button">Forgot</button>
-                  <button class="rate" data-rating="hard" type="button">Hard</button>
-                  <button class="rate" data-rating="gotit" type="button">Got it</button>
-                </div>
-              </section>
+              <div id="review-list" class="review-list"></div>
               <section id="caught-up" hidden class="empty-state"><div><div class="empty-symbol" aria-hidden="true">✓</div><h3>You are all caught up</h3><p>Your saved signs will appear here when they are ready to review.</p></div></section>
             </div>
           </section>
@@ -544,7 +539,7 @@
 
         <div class="toast" id="toast" role="status"><span id="toast-copy">Saved to today’s learning</span><button type="button" id="toast-undo">Undo</button></div>
         <div class="sheet-backdrop" id="sheet-backdrop" hidden><section class="sheet" role="dialog" aria-modal="true" aria-labelledby="sheet-title"><div class="sheet-handle"></div><div class="sheet-icon" aria-hidden="true">◷</div><h2 id="sheet-title">Keep your signs fresh</h2><p>Get one reminder when saved signs are ready to review. You can change the time later.</p><div class="sheet-actions"><button class="primary-wide" type="button" id="allow-reminders">Turn on reminders</button><button class="secondary-wide" type="button" id="not-now">Not now</button></div></section></div>
-        <dialog id="saved-detail" aria-labelledby="saved-detail-title"><button type="button" id="saved-detail-close" autofocus>닫기</button><img id="saved-detail-image" alt=""><h2 id="saved-detail-title"></h2><p id="saved-detail-meaning"></p><p id="saved-detail-context"></p><p id="saved-detail-clue"></p><section id="saved-detail-phrases" class="place-phrases"></section></dialog>
+        <dialog id="saved-detail" aria-labelledby="saved-detail-title"><div class="saved-detail-toolbar"><button type="button" id="saved-detail-close" autofocus>닫기</button></div><div class="saved-detail-content"><img id="saved-detail-image" alt=""><h2 id="saved-detail-title"></h2><p id="saved-detail-meaning"></p><p id="saved-detail-context"></p><p id="saved-detail-clue"></p><section id="saved-detail-phrases" class="place-phrases"></section></div></dialog>
         <div class="sr-status" id="sr-status" aria-live="polite"></div>
       </div>
     </section>
@@ -681,6 +676,15 @@
     }
 
     const state = { index: 0, saved: new Set(), lastAction: null, reviewIndex: 0, reviewStarted: false };
+    const seenStorageKey = 'signswipe:seen:v1';
+    state.seen = new Set();
+    try {
+      const stored = JSON.parse(localStorage.getItem(seenStorageKey));
+      if (Array.isArray(stored)) state.seen = new Set(stored.filter(id => signs.some(sign => sign.id === id)));
+    } catch {}
+    function persistSeen() {
+      try { localStorage.setItem(seenStorageKey, JSON.stringify([...state.seen])); } catch {}
+    }
     const $ = (selector) => document.querySelector(selector);
     const $$ = (selector) => [...document.querySelectorAll(selector)];
     function bilingual(element, ko, en) {
@@ -823,9 +827,12 @@
       swipeAnimating = true;
       const sign = currentSign();
       const wasSaved = state.saved.has(sign.id);
+      const wasSeen = state.seen.has(sign.id);
+      state.seen.add(sign.id);
+      persistSeen();
       if (action === 'learn') state.saved.add(sign.id);
       window.dispatchEvent(new Event('signswipe:saved-change'));
-      state.lastAction = { action, sign, index: state.index, wasSaved };
+      state.lastAction = { action, sign, index: state.index, wasSaved, wasSeen };
       $('#undo-button').disabled = false;
       $('#action-hint').textContent = action === 'learn' ? 'Saved for your trip' : 'Skipped for now';
       flashCard(action);
@@ -836,9 +843,11 @@
     function undoLastAction() {
       if (swipeAnimating) return;
       if (!state.lastAction) return;
-      const { sign, index, wasSaved } = state.lastAction;
+      const { sign, index, wasSaved, wasSeen } = state.lastAction;
       state.index = index;
       if (!wasSaved) state.saved.delete(sign.id);
+      if (!wasSeen) state.seen.delete(sign.id);
+      persistSeen();
       window.dispatchEvent(new Event('signswipe:saved-change'));
       state.lastAction = null;
       $('#undo-button').disabled = true;
@@ -880,6 +889,7 @@
       bilingual($('#saved-detail-context'), sign.contextKo, sign.context);
       bilingual($('#saved-detail-clue'), sign.clueKo, sign.clue);
       renderPlacePhrases(sign, $('#saved-detail-phrases'));
+      $('#saved-detail .saved-detail-content').scrollTop = 0;
       $('#saved-detail').showModal();
     }
     $('#saved-query').addEventListener('input', renderSaved);
@@ -910,45 +920,29 @@
       });
     }
 
-    function reviewSign() {
-      const saved = signs.filter((sign) => state.saved.has(sign.id));
-      if (saved.length) return saved[state.reviewIndex % saved.length];
-      return signs[0];
-    }
-
     function renderLearn() {
       resetPronunciation();
-      const savedCount = state.saved.size;
-      $('#ready-count').textContent = `${savedCount}`;
-      $('#ready-copy').textContent = savedCount ? 'Ready to recognize from your saved places' : 'Save a place to build your recognition session';
-      const sign = reviewSign();
-      $('#review-image').referrerPolicy = 'no-referrer';
-      $('#review-image').src = sign.image;
-      $('#review-image').alt = sign.alt;
-      $('#review-korean').textContent = sign.korean;
-      bilingual($('#review-answer'), `${sign.meaningKo}. ${sign.contextKo}`, `${sign.meaning}. ${sign.context}`);
-      const reviewPhrases = document.createElement('section');
-      reviewPhrases.className = 'place-phrases';
-      renderPlacePhrases(sign,reviewPhrases);
-      $('#review-answer').append(reviewPhrases);
-      $('#show-answer').hidden = false;
-      $('#review-answer').classList.remove('visible');
-      $('#rating-grid').hidden = true;
-      $('#review-card').hidden = false;
-      $('#caught-up').hidden = true;
-    }
-
-    function advanceReview(rating) {
-      const saved = signs.filter((sign) => state.saved.has(sign.id));
-      if (saved.length <= 1) {
-        $('#review-card').hidden = true;
-        $('#caught-up').hidden = false;
-        announce(`Marked ${rating}. You are all caught up.`);
-        return;
-      }
-      state.reviewIndex = (state.reviewIndex + 1) % saved.length;
-      renderLearn();
-      announce(`Marked ${rating}. Next sign ready.`);
+      const seen = signs.filter(sign => state.seen.has(sign.id));
+      const list = $('#review-list');
+      list.replaceChildren();
+      bilingual($('#learn-screen .page-heading p'), '저장하거나 넘긴 간판을 스크롤해서 다시 보세요. 누르면 상세가 열려요.', 'Scroll through saved or skipped signs. Tap for details.');
+      $('#caught-up').hidden = seen.length > 0;
+      bilingual($('#caught-up h3'), '아직 넘겨본 간판이 없어요', 'No swiped signs yet');
+      bilingual($('#caught-up p'), '간판 찾기에서 저장하거나 넘긴 간판만 여기에 보여요.', 'Only signs you save or skip in Discover appear here.');
+      seen.forEach(sign => {
+        const button = document.createElement('button');
+        button.type = 'button';
+        button.className = 'review-card review-list-item';
+        const image = document.createElement('img');
+        image.referrerPolicy = 'no-referrer'; image.src = sign.image; image.alt = sign.alt; image.loading = 'lazy';
+        const title = document.createElement('h3'); title.textContent = sign.korean;
+        const meaning = document.createElement('p'); bilingual(meaning, sign.meaningKo, sign.meaning);
+        const badge = document.createElement('span'); badge.className = 'row-pill';
+        bilingual(badge, state.saved.has(sign.id) ? '저장한 간판' : '넘긴 간판', state.saved.has(sign.id) ? 'Saved signs' : 'Skipped sign');
+        button.append(image, title, meaning, badge);
+        button.addEventListener('click', () => openSavedDetail(sign));
+        list.append(button);
+      });
     }
 
     let onboardingStep = 1;
@@ -1074,9 +1068,6 @@
     window.addEventListener('blur', () => finishSwipe(null));
 
     $$('.tab, [data-go]').forEach((button) => button.addEventListener('click', () => setTab(button.dataset.go)));
-    $('#show-answer').addEventListener('click', () => { $('#show-answer').hidden = true; $('#review-answer').classList.add('visible'); $('#rating-grid').hidden = false; announce('Answer shown. Choose how well you remembered it.'); });
-    $$('#rating-grid .rate').forEach((button) => button.addEventListener('click', () => advanceReview(button.textContent)));
-    $('#reset-review').addEventListener('click', () => { state.reviewIndex = 0; renderLearn(); });
 
     $('#reminder-setting').addEventListener('click', () => { $('#sheet-backdrop').hidden = false; });
     $('#not-now').addEventListener('click', () => { $('#sheet-backdrop').hidden = true; announce('Reminder permission postponed.'); });

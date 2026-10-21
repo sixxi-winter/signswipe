@@ -8,6 +8,12 @@ const signSwipeLocales = {
 };
 // English source, Simplified Chinese, Japanese, Taiwan Traditional, Hong Kong Traditional.
 const localeRows = [
+ ['Scroll through saved or skipped signs. Tap for details.','上下滚动查看收藏或跳过的招牌，点击查看详情。','保存・スキップした看板をスクロールして、タップで詳細を確認できます。','上下捲動查看收藏或略過的招牌，點選查看詳細資訊。','上下捲動睇收藏或略過嘅招牌，點按睇詳情。'],
+ ['Skipped sign','跳过的招牌','スキップした看板','略過的招牌','略過嘅招牌'],
+ ['Review signs you saved or skipped.','复习收藏或跳过的招牌。','保存・スキップした看板を見返しましょう。','複習收藏或略過的招牌。','重溫收藏或略過嘅招牌。'],
+ ['No swiped signs yet','还没有滑动过的招牌','まだスワイプした看板がありません','還沒有滑動過的招牌','未有滑動過嘅招牌'],
+ ['Only signs you save or skip in Discover appear here.','这里只显示在发现中收藏或跳过的招牌。','ここには「看板を探す」で保存・スキップした看板だけが表示されます。','這裡只顯示在探索中收藏或略過的招牌。','呢度只會顯示探索時收藏或略過嘅招牌。'],
+ ['Tap Reset to review from the beginning.','点击重新开始，从头复习。','「再開」を押すと最初から見返せます。','點選重新開始，從頭複習。','按重新開始，由頭重溫。'],
  ['Search sign names or descriptions','搜索招牌名称或说明','看板の名前や説明を検索','搜尋招牌名稱或說明','搜尋招牌名稱或說明'],
  ['Clear search','清除搜索','検索をクリア','清除搜尋','清除搜尋'],
  ['Close','关闭','閉じる','關閉','關閉'],
