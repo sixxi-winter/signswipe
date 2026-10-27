@@ -565,6 +565,12 @@
   <script src="signswipe-daily-trip-signs.js"></script>
   <script src="signswipe-city-service-signs.js"></script>
   <script src="signswipe-shopping-leisure-signs.js"></script>
+  <script src="signswipe-tourism-data.js"></script>
+  <script src="signswipe-tourism-signs.js"></script>
+  <script src="signswipe-tourist-shops-data.js"></script>
+  <script src="signswipe-tourist-shops-signs.js"></script>
+  <script src="signswipe-regional-food-data.js"></script>
+  <script src="signswipe-regional-food-signs.js"></script>
   <script src="signswipe-audio-files.js"></script>
   <script src="signswipe-audio.js"></script>
   <script>
@@ -635,6 +641,9 @@
     signs.push(...approvedDailyTripSigns);
     signs.push(...approvedCityServiceSigns);
     signs.push(...approvedShoppingLeisureSigns);
+    signs.push(...approvedTourismSigns);
+    signs.push(...approvedTouristShopSigns);
+    signs.push(...approvedRegionalFoodSigns);
     const originalSignOrder = [...signs];
     const categorySignIds = {
       transport: ['airport-transport','airport-taxi','arex-terminal2','gimpo-line5','line2-platform','seoul-transfer'],
@@ -653,6 +662,9 @@
     for (const sign of approvedDailyTripSigns) categorySignIds[sign.category].push(sign.id);
     for (const sign of approvedCityServiceSigns) categorySignIds[sign.category].push(sign.id);
     for (const sign of approvedShoppingLeisureSigns) categorySignIds[sign.category].push(sign.id);
+    for (const sign of approvedTourismSigns) categorySignIds[sign.category].push(sign.id);
+    for (const sign of approvedTouristShopSigns) categorySignIds[sign.category].push(sign.id);
+    for (const sign of approvedRegionalFoodSigns) categorySignIds[sign.category].push(sign.id);
     function applyCategoryPriority() {
       const selected = $$('#category-grid .category-option.selected').map(button => button.dataset.category);
       const preferred = new Set(selected.flatMap(category => categorySignIds[category] || []));

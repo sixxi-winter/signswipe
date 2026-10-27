@@ -1,0 +1,211 @@
+<!doctype html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>SignSwipe · 관광 동선 주변 유명 가게 20개 컨펌</title><style>
+*{box-sizing:border-box}body{margin:0;background:#f4f5f7;color:#15243d;font-family:system-ui,-apple-system,'Apple SD Gothic Neo',sans-serif}main{max-width:1150px;margin:auto;padding:40px 20px 80px}header{max-width:800px}small{letter-spacing:2px;color:#164da0;font-weight:800}h1{font-size:clamp(28px,5vw,42px);letter-spacing:-1.5px}p{line-height:1.7}.notice{padding:18px 22px;border-left:4px solid #b23a48;border-radius:12px;background:white;margin:25px 0}.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:24px}article{background:white;border:1px solid #dce2eb;border-radius:18px;overflow:hidden}.tag{padding:14px 20px;color:#164da0;font-size:13px;font-weight:800}.photo{display:block;background:#e9edf2}.photo img{width:100%;height:310px;object-fit:contain;display:block}.body{padding:20px}h2{font-size:23px;margin:0 0 8px}.en{display:block;color:#617087;font-size:14px;margin-top:6px}.clue{border-top:1px solid #e2e6ed;padding-top:12px;font-size:13px}.meta{font-size:12px;color:#617087}a{color:#164da0}.failed{padding:30px;color:#a0293a}.choices{display:flex;gap:8px;margin-top:16px}button{flex:1;min-height:44px;border:1px solid #d6dfed;border-radius:10px;background:white;font:inherit;font-size:13px;cursor:pointer}button[aria-pressed=true]{background:#164da0;color:white;border-color:#164da0}.summary{position:sticky;bottom:12px;padding:16px;background:#15243df2;color:white;border-radius:14px;margin-top:24px;font-size:14px;box-shadow:0 5px 25px #0002}.summary button{flex:none;margin-top:10px;padding:10px 15px}textarea{width:100%;min-height:70px;border-radius:8px;padding:10px;font:inherit;margin-top:10px}footer{font-size:12px;color:#617087;margin-top:20px}@media(max-width:650px){.grid{grid-template-columns:1fr}.photo img{height:280px}main{padding:24px 14px 50px}}[hidden]{display:none!important}
+</style></head><body><main><header><small>SIGNSWIPE / TOURIST NEIGHBORHOOD SHOPS</small><h1>관광지에서 한 걸음,<br>여행자가 찾는 가게 20곳.</h1><p>북촌·안국, 익선동, 성수, 해운대·남포동, 제주 동문시장 등 여행 동선에서 만나는 가게 후보예요. 기존 앱에 있는 브랜드는 제외했습니다. 인기 순위가 아니라 여행 가이드와 방문 기록을 참고한 선정입니다.<span class="en">Recognizable cafés, bakeries and food shops around popular visitor neighborhoods.</span></p></header><div class="notice"><strong>선택한 17개 반영 완료 · 11, 13, 15번 미추가</strong><br>승인 번호: 1–10, 12, 14, 16–20. 이 후보들은 본 앱에 추가되었습니다.<br>외부 출처 사진을 원본 비율로 표시합니다. 촬영일은 미확인(2023년 이후 보장 아님)이며, 재사용 허가는 별도 확인이 필요해요. 오래된 현판·간판·입구 동선은 현재와 다를 수 있어요. 사진 선택 승인과 서비스 이용허가는 별개입니다.</div><section class="grid" id="grid"></section><div class="summary" aria-live="polite"><div id="selection">사진을 확인한 뒤 번호를 골라주세요.</div><button id="copy" type="button">선택 번호 복사</button><textarea id="selection-text" readonly aria-label="선택 결과" hidden></textarea></div><footer>출처: 각 카드 원문 링크. 관광지 선정 참고: <a href="https://english.visitkorea.or.kr/svc/contents/infoHtmlView.do?menuSn=219&vcontsId=194514" target="_blank" rel="noopener">한국관광공사 궁궐 주변 여행 안내</a>. 관련 동네는 대략적인 여행 권역이며, 모두 바로 옆이거나 도보권이라는 뜻은 아닙니다. 가격·운영시간·현재 입장 방식은 현장에서 확인하세요.</footer></main><script>
+const candidates=[
+  [
+    "북촌·안국 · 한옥카페",
+    "카페 어니언 안국",
+    "Cafe Onion Anguk",
+    "북촌·안국 관광과 함께 들르기 좋은 한옥 베이커리 카페예요. onion을 보고 양파 가게가 아닌 카페임을 알아봐요.",
+    "A hanok bakery café in the Anguk and Bukchon area—not an onion shop.",
+    "onion 입구 로고",
+    "https://stat.ameba.jp/user_images/20240711/20/waimanalobeach/62/f0/j/o1080081015461976348.jpg",
+    "https://ameblo.jp/waimanalobeach/entry-12859560049.html"
+  ],
+  [
+    "북촌·안국 · 베이커리",
+    "아티스트베이커리 안국",
+    "Artist Bakery Anguk",
+    "안국역 주변 빵집이에요. ARTIST라는 이름만 보고 화랑으로 오해하지 않도록 BAKERY를 함께 봐요.",
+    "A bakery near Anguk Station. BAKERY distinguishes it from an art gallery.",
+    "ARTIST BAKERY 창문 글자",
+    "https://img.bigfang.tw/2024/10/1728267038-e4bde0eb46b8f32ef4b4207f5344b4d4.jpg",
+    "https://www.bigfang.tw/blog/post/artist-bakery-anguk"
+  ],
+  [
+    "북촌·안국 · 디저트",
+    "카페 레이어드 북촌",
+    "Cafe Layered Bukchon",
+    "북촌 산책 동선에서 만나는 카페예요. 스콘과 케이크를 파는 디저트 카페로 알아봐요.",
+    "A café in the Bukchon area known for scones and cakes.",
+    "Cafe Layered 상호",
+    "https://cdn.shopify.com/s/files/1/0609/9376/5551/files/cafe-layered-bukchon-seoul-scone-bakery_2.jpg?v=1690174334",
+    "https://seoulshopper.com/blogs/cafe/cafe-layered-bukchon-store"
+  ],
+  [
+    "북촌·안국 · 카페",
+    "도토리가든 안국",
+    "Dotori Garden Anguk",
+    "안국의 카페예요. DOTORI GARDEN은 공원 안내가 아닌 카페 이름이에요.",
+    "DOTORI GARDEN is the name of a café in Anguk, not a public garden.",
+    "DOTORI / 도토리 가게 이름",
+    "https://stat.ameba.jp/user_images/20240709/09/rutile-tea/9e/ea/j/o1080081015461071554.jpg",
+    "https://ameblo.jp/rutile-tea/entry-12859225682.html"
+  ],
+  [
+    "북촌 · 티하우스",
+    "오설록 티하우스 북촌",
+    "Osulloc Tea House Bukchon",
+    "북촌에서 차와 차 디저트를 즐기는 공간이에요. 차 제품을 살 수 있는 브랜드 간판을 알아봐요.",
+    "A tea house in Bukchon serving tea and tea-based desserts.",
+    "OSULLOC / TEA HOUSE 표기",
+    "https://ak-d.tripcdn.com/images/1mi0l224x8vu9wutj6D61_W_640_0_R5_Q80.jpg?proc=source%2Ftrip",
+    "https://th.trip.com/moments/detail/seoul-234-123482620/"
+  ],
+  [
+    "익선동 한옥거리 · 카페",
+    "청수당 익선",
+    "Cheongsudang Ikseon",
+    "익선동 한옥거리의 디저트 카페예요. 이름과 입구를 보고 카페라는 점을 알아봐요.",
+    "A dessert café in the Ikseon-dong hanok neighborhood.",
+    "청수당 / 清水堂 입구 단서",
+    "https://img1.daumcdn.net/thumb/R800x0/?fname=https%3A%2F%2Fblog.kakaocdn.net%2Fdn%2F9cIX3%2FbtrzOH7n34H%2FlQTk9EHfY6mJw7n6AWBJXK%2Fimg.jpg&scode=mtistory2",
+    "https://traveler-j.tistory.com/23"
+  ],
+  [
+    "익선동 한옥거리 · 식당",
+    "온천집 익선",
+    "Oncheonjip Ikseon",
+    "익선동에서 샤브샤브를 먹는 식당이에요. 온천집은 목욕 시설이 아니라 식당 이름이에요.",
+    "A shabu-shabu restaurant in Ikseon-dong—not a hot spring or bathhouse.",
+    "온천집 상호와 음식 안내",
+    "https://d12zq4w4guyljn.cloudfront.net/750_750_20250806123001096_menu_53094c8db112.webp",
+    "https://www.diningcode.com/profile.php?rid=7ir900nlHdS8"
+  ],
+  [
+    "익선동 한옥거리 · 카페",
+    "밀토스트집 익선",
+    "Mil Toasthouse Ikseon",
+    "익선동의 빵·토스트 카페예요. 한옥 입구의 이름을 보고 식사와 음료를 파는 곳임을 알아봐요.",
+    "A bread and toast café in Ikseon-dong.",
+    "밀토스트집 / MIL TOAST 표기",
+    "https://stat.ameba.jp/user_images/20240515/19/pinksyakuyaku/5c/48/j/o1080108015439145023.jpg",
+    "https://ameblo.jp/pinksyakuyaku/entry-12852324166.html"
+  ],
+  [
+    "익선동 한옥거리 · 소금빵",
+    "자연도소금빵 익선",
+    "Jayeondo Salt Bread Ikseon",
+    "익선동에서 소금빵을 사는 가게예요. 한글 상호의 소금빵이 상품을 알려줘요.",
+    "A salt-bread shop in Ikseon-dong; 소금빵 identifies what it sells.",
+    "자연도 소금빵 간판",
+    "https://cdn.shopify.com/s/files/1/0609/9376/5551/files/jayeondo-salt-bread-jayeondoga-ikseon-dong-seoul_13.jpg?v=1701760568",
+    "https://seoulshopper.com/blogs/cafe/jayeondo-salt-bread-ikseon-dong"
+  ],
+  [
+    "성수 쇼핑거리 · 카페",
+    "대림창고",
+    "Daelim Changgo",
+    "성수에서 창고 건물을 활용한 카페·갤러리 공간이에요. 창고라는 이름이 실제 물류창고를 뜻하지는 않아요.",
+    "A warehouse-style café and gallery space in Seongsu, not a logistics warehouse.",
+    "대림창고 / DAELIM CHANGGO",
+    "https://stat.ameba.jp/user_images/20240713/08/waimanalobeach/a7/05/j/o1080144015462479106.jpg",
+    "https://ameblo.jp/waimanalobeach/entry-12859721278.html"
+  ],
+  [
+    "성수 쇼핑거리 · 브랜드 공간",
+    "디올 성수 / 카페 디올",
+    "Dior Seongsu / Café Dior",
+    "성수의 디올 브랜드 공간과 카페예요. 매장과 카페의 입장 방식은 현장에서 따로 확인해요.",
+    "A Dior brand destination with a café in Seongsu. Check store and café access separately.",
+    "DIOR / CAFE DIOR",
+    "https://stat.ameba.jp/user_images/20260330/23/siesta-risera/ad/c8/j/o1080144015766196560.jpg",
+    "https://ameblo.jp/siesta-risera/entry-12961443339.html"
+  ],
+  [
+    "성수 쇼핑거리 · 디저트",
+    "누데이크 성수",
+    "NUDAKE Seongsu",
+    "성수에서 독특한 모양의 디저트를 만나는 카페예요. NUDAKE 로고로 가게를 알아봐요.",
+    "A Seongsu café known for sculptural desserts.",
+    "NUDAKE 입구 로고",
+    "https://yukigo.tw/wp-content/uploads/2024/07/nudake-Seongsu1.jpg",
+    "https://yukigo.tw/nudake-seongsu/"
+  ],
+  [
+    "부산 남포·광복동 · 식당",
+    "이재모피자 본점",
+    "Lee Jae Mo Pizza Main Branch",
+    "남포·광복동 관광 동선에서 찾는 피자 식당이에요. 다른 지점과 구분해서 이름·주소를 확인해요.",
+    "A pizza restaurant in the Nampo and Gwangbok-dong area. Confirm the branch address.",
+    "이재모피자 / PIZZA 간판",
+    "https://food.moodybeard.com/_next/image?q=75&url=https%3A%2F%2Faxwuquzujknk.compat.objectstorage.ap-seoul-1.oraclecloud.com%2Ffood-blog-bucket%2Fsulsul%2Fassets%2Fcmmvgnswz000101lfnoht08da%2F202603%2F1774136755716-efd92e10c420-img_9075.jpg&w=3840",
+    "https://food.moodybeard.com/en/post/busan-lee-jae-mo-pizza-main-store-review"
+  ],
+  [
+    "부산 해운대 · 어묵",
+    "고래사어묵 해운대점",
+    "Goraesa Fish Cake Haeundae",
+    "해운대 관광 중 어묵을 먹거나 선물용으로 사는 곳이에요. 어묵이라는 단어를 함께 익혀요.",
+    "A fish-cake shop in Haeundae for snacks and food gifts.",
+    "고래사어묵 큰 상호",
+    "https://img.bigfang.tw/2024/09/1727248695-f99687dd719c4e8bc6a39e946c3d9ef7.jpg",
+    "https://www.bigfang.tw/blog/post/goraesa-haeundae-busan"
+  ],
+  [
+    "부산 영도 · 어묵",
+    "삼진어묵 영도 본점",
+    "Samjin Fish Cake Yeongdo",
+    "영도에서 어묵을 살 수 있는 가게예요. 남포동과 같은 장소가 아니므로 이동 경로를 확인해요.",
+    "A fish-cake shop in Yeongdo. It requires a separate trip from Nampo-dong.",
+    "삼진어묵 / SAMJIN AMOOK",
+    "https://media.triple.guide/triple-cms/c_limit%2Cf_auto%2Ch_1024%2Cw_1024/3878a558-309f-4612-b1c7-3253d67ad7a8.jpeg",
+    "https://triple.guide/restaurants/df8c12db-46f7-4be3-b011-55316f16143d"
+  ],
+  [
+    "부산 해운대 · 베이커리",
+    "옵스 해운대점",
+    "OPS Haeundae",
+    "해운대에서 빵과 과자를 살 수 있는 베이커리예요. OPS라는 영문 브랜드를 알아봐요.",
+    "A bakery in Haeundae selling bread and pastries.",
+    "OPS / 옵스 상호",
+    "https://ak-d.tripcdn.com/images/1i64z2215ajeufaxt1C80_R_600_400_R5_Q90.jpg?proc=source%2Ftrip",
+    "https://kr.trip.com/moments/detail/busan-432-12987410/"
+  ],
+  [
+    "제주 도심 · 디저트",
+    "우무 제주점",
+    "UMU Jeju",
+    "제주 도심에서 푸딩을 사는 디저트 가게예요. 동문시장 바로 옆은 아니므로 주소와 이동 경로를 확인해요.",
+    "A pudding shop in Jeju City; check the route rather than assuming it is next to Dongmun Market.",
+    "우무 / UMU 푸딩 로고",
+    "https://images.happycow.net/venues/1024/41/00/hcmp410073_2860165.jpeg",
+    "https://www.happycow.net/reviews/umu-jeju-410073"
+  ],
+  [
+    "제주 동문시장 · 베이커리",
+    "아베베베이커리 제주",
+    "Abebe Bakery Jeju",
+    "동문시장 관광과 함께 들르는 빵집이에요. 크림이 든 빵·도넛을 파는 곳으로 알아봐요.",
+    "A bakery by the Dongmun Market area, selling cream-filled bread and doughnuts.",
+    "ABEBE / 아베베베이커리",
+    "https://ak-d.tripcdn.com/images/1mi1a224x8z1dasi98ACC.jpg?proc=source%2Ftrip",
+    "https://kr.trip.com/moments/detail/jeju-1446512-128831005/"
+  ],
+  [
+    "서울 청담 · 디저트",
+    "노티드 청담",
+    "Knotted Cheongdam",
+    "청담·압구정 쇼핑 동선에서 만나는 도넛 카페예요. 웃는 얼굴과 Knotted 이름을 기억해요.",
+    "A doughnut café in the Cheongdam and Apgujeong shopping area.",
+    "Knotted / 노티드 간판",
+    "https://media.triple.guide/triple-cms/c_limit%2Cf_auto%2Ch_2048%2Cw_2048/f7a5e38c-1059-4603-8416-b1a620b55ef4.jpeg",
+    "https://triple.global/en/content/pois/758211e4-643b-435c-a54c-0bd5869ef544"
+  ],
+  [
+    "서울 홍대·연남 · 카페",
+    "카페 공명 연남",
+    "Cafe Gong Myoung Yeonnam",
+    "홍대·연남 산책 동선에서 찾는 카페예요. 상호만으로 업종을 모를 때 카페 표기를 함께 봐요.",
+    "A café in the Hongdae and Yeonnam area. Look for the café label as well as the name.",
+    "공명 원형 입구 간판",
+    "https://ak-d.tripcdn.com/images/1mi652234c15sf2og07C0_W_640_0_R5_Q80.jpg?proc=source%2Ftrip",
+    "https://kr.trip.com/moments/detail/seoul-234-119477222/"
+  ]
+];
+const states=new Map();const grid=document.querySelector('#grid');
+candidates.forEach(([category,name,en,ko,english,clue,image,source],i)=>{const card=document.createElement('article');card.id='candidate-'+(i+1);const tag=document.createElement('div');tag.className='tag';tag.textContent=String(i+1).padStart(2,'0')+' · '+category;const photo=document.createElement('a');photo.className='photo';photo.href=image;photo.target='_blank';photo.rel='noopener';const img=document.createElement('img');img.src=image;img.alt=name+' 실제 간판·입구 사진 후보';img.loading='lazy';img.referrerPolicy='no-referrer';const fail=document.createElement('div');fail.className='failed';fail.hidden=true;fail.textContent='사진 연결이 차단되었거나 만료됐어요. 아래 원문 링크에서 확인해주세요.';img.onerror=()=>{img.hidden=true;fail.hidden=false};photo.append(img,fail);const body=document.createElement('div');body.className='body';const title=document.createElement('h2');title.textContent=name;const sub=document.createElement('span');sub.className='en';sub.textContent=en;title.append(sub);const p=document.createElement('p');p.textContent=ko;const ep=document.createElement('span');ep.className='en';ep.textContent=english;p.append(ep);const c=document.createElement('p');c.className='clue';c.textContent='찾아볼 단서: '+clue;const meta=document.createElement('p');meta.className='meta';meta.textContent='촬영일 미확인 · 서비스 재사용 허가 미확인 · 원본 비율 표시';const a=document.createElement('a');a.href=source;a.target='_blank';a.rel='noopener';a.textContent='사진 출처·원문 확인 ↗';const choices=document.createElement('div');choices.className='choices';for(const label of ['좋아요','제외','다시 찾기']){const b=document.createElement('button');b.type='button';b.textContent=label;b.setAttribute('aria-pressed','false');b.onclick=()=>{states.get(i)===label?states.delete(i):states.set(i,label);for(const button of choices.children)button.setAttribute('aria-pressed',String(states.get(i)===button.textContent));update()};choices.append(b)}body.append(title,p,c,meta,a,choices);card.append(tag,photo,body);grid.append(card)});
+function summary(){return ['좋아요','제외','다시 찾기'].map(label=>label+': '+([...states].filter(([i,s])=>s===label).map(([i])=>i+1).sort((a,b)=>a-b).join(', ')||'없음')).join('\n')}
+function update(){document.querySelector('#selection').textContent=summary();document.querySelector('#selection-text').value=summary()}
+document.querySelector('#copy').onclick=async()=>{const field=document.querySelector('#selection-text');field.hidden=false;field.value=summary();try{await navigator.clipboard.writeText(field.value);document.querySelector('#copy').textContent='복사했어요 · 채팅에 붙여넣어 주세요'}catch{field.focus();field.select();document.querySelector('#copy').textContent='아래 내용을 직접 복사해주세요'}};
+</script></body></html>

@@ -1,0 +1,211 @@
+<!doctype html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>SignSwipe · 지역 명물 먹거리 간판 20개 컨펌</title><style>
+*{box-sizing:border-box}body{margin:0;background:#f4f5f7;color:#15243d;font-family:system-ui,-apple-system,'Apple SD Gothic Neo',sans-serif}main{max-width:1150px;margin:auto;padding:40px 20px 80px}header{max-width:800px}small{letter-spacing:2px;color:#164da0;font-weight:800}h1{font-size:clamp(28px,5vw,42px);letter-spacing:-1.5px}p{line-height:1.7}.notice{padding:18px 22px;border-left:4px solid #b23a48;border-radius:12px;background:white;margin:25px 0}.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:24px}article{background:white;border:1px solid #dce2eb;border-radius:18px;overflow:hidden}.tag{padding:14px 20px;color:#164da0;font-size:13px;font-weight:800}.photo{display:block;background:#e9edf2}.photo img{width:100%;height:310px;object-fit:contain;display:block}.body{padding:20px}h2{font-size:23px;margin:0 0 8px}.en{display:block;color:#617087;font-size:14px;margin-top:6px}.clue{border-top:1px solid #e2e6ed;padding-top:12px;font-size:13px}.meta{font-size:12px;color:#617087}a{color:#164da0}.failed{padding:30px;color:#a0293a}.choices{display:flex;gap:8px;margin-top:16px}button{flex:1;min-height:44px;border:1px solid #d6dfed;border-radius:10px;background:white;font:inherit;font-size:13px;cursor:pointer}button[aria-pressed=true]{background:#164da0;color:white;border-color:#164da0}.summary{position:sticky;bottom:12px;padding:16px;background:#15243df2;color:white;border-radius:14px;margin-top:24px;font-size:14px;box-shadow:0 5px 25px #0002}.summary button{flex:none;margin-top:10px;padding:10px 15px}textarea{width:100%;min-height:70px;border-radius:8px;padding:10px;font:inherit;margin-top:10px}footer{font-size:12px;color:#617087;margin-top:20px}@media(max-width:650px){.grid{grid-template-columns:1fr}.photo img{height:280px}main{padding:24px 14px 50px}}[hidden]{display:none!important}
+</style></head><body><main><header><small>SIGNSWIPE / LOCAL FOOD SIGN REVIEW</small><h1>간판을 보고,<br>지역 명물 한 입.</h1><p>경주 십원빵·천안 호두과자·통영 꿀빵·제주 오메기떡처럼, 지역 먹거리를 실제로 살 수 있는 가게 후보 20개예요. 지역 고유 음식과 지역 유명 베이커리를 구분해서 적었고, 기존 앱 브랜드는 제외했습니다.<span class="en">Twenty storefront signs for local specialties and regional bakeries across Korea.</span></p></header><div class="notice"><strong>선택한 16개 반영 완료 · 한정선 별도 추가 · 성심당 기존 항목 유지</strong><br>승인 번호: 1, 2, 4–12, 14–16, 18, 19. 미선택 3, 13, 17, 20번은 본 앱에 추가하지 않았어요. 총 간판 수는 165개입니다.<br>외부 출처 사진을 원본 비율로 표시합니다. 촬영일은 미확인(2023년 이후 보장 아님)이며, 재사용 허가는 별도 확인이 필요해요. 오래된 현판·간판·입구 동선은 현재와 다를 수 있어요. 사진 선택 승인과 서비스 이용허가는 별개입니다.</div><section class="grid" id="grid"></section><div class="summary" aria-live="polite"><div id="selection">사진을 확인한 뒤 번호를 골라주세요.</div><button id="copy" type="button">선택 번호 복사</button><textarea id="selection-text" readonly aria-label="선택 결과" hidden></textarea></div><footer>출처: 각 카드 원문 링크. 대표 상품은 지역에서 찾는 먹거리 예시이며 원산지·원조·독점 판매 인증을 의미하지 않습니다. 사진 속 지점이 현재 본점인지는 주소로 확인하세요. 가격·운영시간·현재 입장 방식은 현장에서 확인하세요.</footer></main><script>
+const candidates=[
+  [
+    "경주 · 십원빵",
+    "경주 십원빵 판매점",
+    "Gyeongju Ten-won Bread",
+    "황리단길·대릉원 여행 때 찾는 동전 모양 빵 판매점이에요. 십원빵은 가격 10원이라는 뜻이 아니라 상품 이름이에요.",
+    "A shop selling coin-shaped ten-won bread. The name describes the design, not a ten-won price.",
+    "십원빵 / 10원 동전 그림",
+    "https://stat.ameba.jp/user_images/20230627/15/amebakii1023/a7/3a/j/o1080081015305119165.jpg",
+    "https://ameblo.jp/amebakii1023/entry-12806926435.html"
+  ],
+  [
+    "경주 · 황남빵",
+    "황남빵",
+    "Hwangnam Bread",
+    "팥소를 넣은 경주 명물 빵을 사는 곳이에요. 황남빵이라는 상호와 상품 이름을 함께 알아봐요.",
+    "A bakery selling Gyeongju-style small pastries filled with red bean paste.",
+    "황남빵 한글 상호",
+    "https://d12zq4w4guyljn.cloudfront.net/750_750_20260112122838149_photo_409545df80f9.webp",
+    "https://www.diningcode.com/profile.php?rid=dN5To85XJgZy"
+  ],
+  [
+    "경주 · 찰보리빵",
+    "단석가 찰보리빵",
+    "Danseokga Chalbori Bread",
+    "보리 반죽과 팥소로 만든 작은 빵을 살 수 있어요. 같은 브랜드라도 지점명을 확인해요.",
+    "A shop selling small barley-based pancakes with red bean filling. Check the branch name.",
+    "단석가 / 찰보리빵",
+    "https://d12zq4w4guyljn.cloudfront.net/750_750_20260205052326_photo1_f99ee823613c.webp",
+    "https://www.diningcode.com/profile.php?rid=x9libg05X4dq"
+  ],
+  [
+    "천안 · 호두과자",
+    "학화호도과자",
+    "Hakhwa Walnut Cakes",
+    "천안 호두과자를 살 수 있는 가게예요. 간판의 호도는 호두를 뜻하는 옛 표기예요.",
+    "A shop for Cheonan walnut-shaped cakes. 호도 is an older spelling of walnut.",
+    "학화 호도과자 / walnut cakes",
+    "https://cgeimage.commutil.kr/phpwas/restmb_allidxmake.php?idx=3&nmt=30&pp=002&simg=202403080643580766446a9e4dd7f121162136145.jpg",
+    "https://www.beyondpost.co.kr/view.php?ud=202403080643139246a9e4dd7f_30"
+  ],
+  [
+    "전주 · 초코파이",
+    "PNB 풍년제과",
+    "PNB Bakery",
+    "전주 여행에서 포장 간식으로 찾는 초코파이를 파는 빵집이에요. 비슷한 상호와 구분해 PNB를 확인해요.",
+    "A bakery selling choco pies popular as take-home treats from Jeonju. Look for PNB.",
+    "PNB / 풍년제과",
+    "https://stat.ameba.jp/user_images/20240621/12/korilakkuma0714/a0/6e/j/o4012300915454130266.jpg",
+    "https://ameblo.jp/korilakkuma0714/entry-12856972198.html"
+  ],
+  [
+    "대전 · 지역 베이커리",
+    "하레하레",
+    "Hare Hare",
+    "대전의 지역 베이커리예요. 이 지역에서 찾는 빵집 후보이며 모든 상품이 대전 고유 음식인 것은 아니에요.",
+    "A local Daejeon bakery; not every product is unique to the city.",
+    "HARE HARE / 하레하레",
+    "https://d12zq4w4guyljn.cloudfront.net/750_750_20260224123802_photo2_8554628ab456.webp",
+    "https://www.diningcode.com/profile.php?rid=94gSnzjqrzkb"
+  ],
+  [
+    "대구 · 단팥빵",
+    "근대골목단팥빵",
+    "Modern Alley Red Bean Bread",
+    "대구 도심 여행 동선에서 단팥빵을 살 수 있는 빵집이에요. 단팥빵이라는 글자가 상품을 알려줘요.",
+    "A bakery in central Daegu selling red-bean buns.",
+    "근대골목 단팥빵",
+    "https://d12zq4w4guyljn.cloudfront.net/750_750_20240803174408_photo1_bb9c100cee7c.webp",
+    "https://www.diningcode.com/profile.php?rid=ihTl9B6vHHG2"
+  ],
+  [
+    "안동 · 지역 베이커리",
+    "맘모스제과",
+    "Mammoth Bakery",
+    "안동 도심 여행에서 빵을 사는 지역 베이커리예요. 크림치즈빵 등 판매 메뉴는 현장에서 확인해요.",
+    "A local bakery in central Andong; check available breads such as cream-cheese buns on site.",
+    "맘모스제과 / MAMMOTH",
+    "https://t1.daumcdn.net/news/202601/13/551748-p1FC4NB/20260113152811576zgzx.jpg",
+    "https://v.daum.net/v/20260113152810440"
+  ],
+  [
+    "군산 · 단팥빵·야채빵",
+    "이성당",
+    "Iseongdang",
+    "군산 구도심 관광 때 찾는 빵집이에요. 단팥빵과 야채빵을 사는 곳으로 알아봐요.",
+    "A bakery in old downtown Gunsan known for red-bean and vegetable buns.",
+    "이성당 간판",
+    "https://contents-cdn.viewus.co.kr/image/2024/07/CP-2023-0027/image-d5a45e17-1194-4c0d-8419-d84c626e100f.jpeg",
+    "https://view.nate.com/travel/view/236834/"
+  ],
+  [
+    "통영 · 꿀빵",
+    "오미사꿀빵",
+    "Omisa Honey Bread",
+    "통영의 꿀빵을 사는 가게예요. 달콤하게 코팅된 빵을 포장 간식으로 살 수 있어요.",
+    "A shop selling Tongyeong honey-glazed pastries as takeaway treats.",
+    "오미사꿀빵 / 꿀빵",
+    "https://d12zq4w4guyljn.cloudfront.net/750_750_20250329114958_photo2_69914cec7995.webp",
+    "https://www.diningcode.com/profile.php?rid=HPFqXXsA2bhd"
+  ],
+  [
+    "강릉 · 커피콩빵",
+    "강릉커피콩빵",
+    "Gangneung Coffee Bean Bread",
+    "강릉 중앙시장 동선에서 커피콩 모양의 작은 빵을 사는 판매점이에요. 실제 원두를 파는 간판과 구분해요.",
+    "A shop on the Gangneung market route selling coffee-bean-shaped cakes, not bags of coffee beans.",
+    "커피콩빵 / COFFEE BREAD",
+    "https://media.triple.guide/triple-cms/c_limit%2Cf_auto%2Ch_1024%2Cw_1024/8b722bd6-6a27-49b6-9c02-c0023620d551.jpeg",
+    "https://triple.guide/restaurants/6af6f163-2514-4a8f-b469-c4d35b6178ff"
+  ],
+  [
+    "속초 · 마늘바게트",
+    "봉브레드",
+    "Bong Bread",
+    "속초 여행에서 마늘바게트를 찾는 지역 빵집이에요. 바게트와 빵집 상호를 함께 알아봐요.",
+    "A local Sokcho bakery known for garlic baguettes.",
+    "봉 브레드 / BONG BREAD",
+    "https://media.triple.guide/triple-cms/c_limit%2Cf_auto%2Ch_1024%2Cw_1024/214d8c82-e2cb-4754-aee7-b27e8a7066f5.jpeg",
+    "https://triple.guide/restaurants/3db8e71a-8fb6-4c58-8045-558956ac3cdf"
+  ],
+  [
+    "부산 · 파이·베이커리",
+    "비엔씨",
+    "B&C Bakery",
+    "부산 남포·광복동 동선에서 빵과 파이를 사는 곳이에요. B&C라는 영문 상호를 알아봐요.",
+    "A bakery on the Nampo and Gwangbok-dong route in Busan selling bread and pies.",
+    "B&C / 비엔씨",
+    "https://img.siksinhot.com/place/1523263000170715.jpg",
+    "https://www.siksinhot.com/P/428318"
+  ],
+  [
+    "제주 · 오메기떡",
+    "진아떡집",
+    "Jina Rice Cake Shop",
+    "제주 동문시장에서 오메기떡을 살 수 있는 떡집이에요. 떡집은 빵집과 다른 종류의 간식을 팔아요.",
+    "A rice-cake shop in Jeju Dongmun Market selling omegi-tteok, a Jeju specialty.",
+    "진아떡집 / 오메기떡",
+    "https://media.triple.guide/triple-cms/c_limit%2Cf_auto%2Ch_2048%2Cw_2048/aa116004-6f86-4b9e-b3ff-666511860543.jpeg",
+    "https://triple.guide/restaurants/7bfaee75-efaf-4357-91ea-6d010833b720"
+  ],
+  [
+    "천안 · 돌가마빵",
+    "뚜쥬루과자점",
+    "Toujours Bakery",
+    "천안의 지역 빵집이에요. 돌가마빵 등 현장 메뉴를 확인하고, 비슷하게 들리는 체인 이름과 구분해요.",
+    "A local Cheonan bakery. Check the stone-oven breads and distinguish the name from similar-sounding chains.",
+    "뚜쥬루 과자점 / TOUJOURS",
+    "https://d12zq4w4guyljn.cloudfront.net/20240224092639_photo2_95c5d6689daa.jpg",
+    "https://www.diningcode.com/profile.php?rid=8OxVC3Louofe"
+  ],
+  [
+    "공주 · 밤파이",
+    "베이커리 밤마을",
+    "Bammauel Bakery",
+    "공산성 주변 관광 때 밤으로 만든 파이와 간식을 사는 빵집이에요. 밤은 시간대가 아니라 chestnut이에요.",
+    "A bakery near Gongsanseong selling chestnut pastries. 밤 here means chestnut, not night.",
+    "베이커리 밤마을 / 밤파이",
+    "https://ak-d.tripcdn.com/images/1mi15224x90j5syf13F29_R_600_400_R5_Q90.jpg?proc=source%2Ftrip",
+    "https://sa.trip.com/moments/detail/gongju-si-14762-131021011?locale=en-SA"
+  ],
+  [
+    "부여 · 연꽃빵",
+    "백제향",
+    "Baekjehyang",
+    "부여에서 연꽃 모양 빵과 전통차를 만나는 가게예요. 연잎·연꽃 관련 메뉴는 매장 표기를 확인해요.",
+    "A shop in Buyeo serving lotus-shaped buns and traditional tea. Check the exact product labels.",
+    "백제향 / 연꽃빵 판매 안내",
+    "https://d12zq4w4guyljn.cloudfront.net/750_750_20241217111856945_photo_73c74b2e3929.webp",
+    "https://www.diningcode.com/profile.php?rid=LYv6ju7idRyA"
+  ],
+  [
+    "강릉 · 육쪽마늘빵",
+    "팡파미유",
+    "Pain Famille",
+    "육쪽으로 갈라진 마늘빵을 사는 빵집이에요. 육쪽은 6개로 나뉜 모양을 설명해요.",
+    "A bakery selling garlic bread cut into six sections. 육쪽 describes the six-part shape.",
+    "팡파미유 / 육쪽마늘빵",
+    "https://d12zq4w4guyljn.cloudfront.net/750_750_20250201055530_photo1_a18d806adde6.webp",
+    "https://www.diningcode.com/profile.php?rid=405MdJ6WnRVX"
+  ],
+  [
+    "여수 · 쑥 디저트",
+    "여수당",
+    "Yeosudang",
+    "이순신광장 관광 동선에서 쑥 디저트와 바게트버거 등을 찾는 가게예요. 메뉴는 현장에서 확인해요.",
+    "A shop on the Yi Sun-sin Square route in Yeosu offering mugwort desserts and baguette burgers.",
+    "여수당 / 쑥초코파이",
+    "https://d12zq4w4guyljn.cloudfront.net/750_750_20250504055922_photo2_1a484ecf71c7.webp",
+    "https://www.diningcode.com/profile.php?rid=72M6dhQG3MHB"
+  ],
+  [
+    "경주 · 김밥",
+    "교리김밥",
+    "Gyori Gimbap",
+    "경주에서 달걀지단을 넣은 김밥을 찾는 식당이에요. 본점·이전 지점은 주소로 구분해요.",
+    "A Gyeongju gimbap shop known for shredded egg filling. Confirm the current branch address.",
+    "교리김밥 상호",
+    "https://media.triple.guide/triple-cms/c_limit%2Cf_auto%2Ch_1024%2Cw_1024/3384b5f8-9bb4-4e01-b68a-510dadaa1c2e.jpeg",
+    "https://triple.guide/restaurants/fa17cacd-ca0b-46e3-a3e9-3c857044bfee"
+  ]
+];
+const states=new Map();const grid=document.querySelector('#grid');
+candidates.forEach(([category,name,en,ko,english,clue,image,source],i)=>{const card=document.createElement('article');card.id='candidate-'+(i+1);const tag=document.createElement('div');tag.className='tag';tag.textContent=String(i+1).padStart(2,'0')+' · '+category;const photo=document.createElement('a');photo.className='photo';photo.href=image;photo.target='_blank';photo.rel='noopener';const img=document.createElement('img');img.src=image;img.alt=name+' 실제 간판·입구 사진 후보';img.loading='lazy';img.referrerPolicy='no-referrer';const fail=document.createElement('div');fail.className='failed';fail.hidden=true;fail.textContent='사진 연결이 차단되었거나 만료됐어요. 아래 원문 링크에서 확인해주세요.';img.onerror=()=>{img.hidden=true;fail.hidden=false};photo.append(img,fail);const body=document.createElement('div');body.className='body';const title=document.createElement('h2');title.textContent=name;const sub=document.createElement('span');sub.className='en';sub.textContent=en;title.append(sub);const p=document.createElement('p');p.textContent=ko;const ep=document.createElement('span');ep.className='en';ep.textContent=english;p.append(ep);const c=document.createElement('p');c.className='clue';c.textContent='찾아볼 단서: '+clue;const meta=document.createElement('p');meta.className='meta';meta.textContent='촬영일 미확인 · 서비스 재사용 허가 미확인 · 원본 비율 표시';const a=document.createElement('a');a.href=source;a.target='_blank';a.rel='noopener';a.textContent='사진 출처·원문 확인 ↗';const choices=document.createElement('div');choices.className='choices';for(const label of ['좋아요','제외','다시 찾기']){const b=document.createElement('button');b.type='button';b.textContent=label;b.setAttribute('aria-pressed','false');b.onclick=()=>{states.get(i)===label?states.delete(i):states.set(i,label);for(const button of choices.children)button.setAttribute('aria-pressed',String(states.get(i)===button.textContent));update()};choices.append(b)}body.append(title,p,c,meta,a,choices);card.append(tag,photo,body);grid.append(card)});
+function summary(){return ['좋아요','제외','다시 찾기'].map(label=>label+': '+([...states].filter(([i,s])=>s===label).map(([i])=>i+1).sort((a,b)=>a-b).join(', ')||'없음')).join('\n')}
+function update(){document.querySelector('#selection').textContent=summary();document.querySelector('#selection-text').value=summary()}
+document.querySelector('#copy').onclick=async()=>{const field=document.querySelector('#selection-text');field.hidden=false;field.value=summary();try{await navigator.clipboard.writeText(field.value);document.querySelector('#copy').textContent='복사했어요 · 채팅에 붙여넣어 주세요'}catch{field.focus();field.select();document.querySelector('#copy').textContent='아래 내용을 직접 복사해주세요'}};
+</script></body></html>
