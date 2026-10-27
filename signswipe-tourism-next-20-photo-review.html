@@ -1,0 +1,212 @@
+<!doctype html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>SignSwipe · 관광지 간판 추가 20개 컨펌</title><style>
+*{box-sizing:border-box}body{margin:0;background:#f4f5f7;color:#15243d;font-family:system-ui,-apple-system,'Apple SD Gothic Neo',sans-serif}main{max-width:1150px;margin:auto;padding:40px 20px 80px}header{max-width:800px}small{letter-spacing:2px;color:#164da0;font-weight:800}h1{font-size:clamp(28px,5vw,42px);letter-spacing:-1.5px}p{line-height:1.7}.notice{padding:18px 22px;border-left:4px solid #b23a48;border-radius:12px;background:white;margin:25px 0}.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:24px}article{background:white;border:1px solid #dce2eb;border-radius:18px;overflow:hidden}.tag{padding:14px 20px;color:#164da0;font-size:13px;font-weight:800}.photo{display:block;background:#e9edf2}.photo img{width:100%;height:310px;object-fit:contain;display:block}.body{padding:20px}h2{font-size:23px;margin:0 0 8px}.en{display:block;color:#617087;font-size:14px;margin-top:6px}.clue{border-top:1px solid #e2e6ed;padding-top:12px;font-size:13px}.meta{font-size:12px;color:#617087}a{color:#164da0}.failed{padding:30px;color:#a0293a}.choices{display:flex;gap:8px;margin-top:16px}button{flex:1;min-height:44px;border:1px solid #d6dfed;border-radius:10px;background:white;font:inherit;font-size:13px;cursor:pointer}button[aria-pressed=true]{background:#164da0;color:white;border-color:#164da0}.summary{position:sticky;bottom:12px;padding:16px;background:#15243df2;color:white;border-radius:14px;margin-top:24px;font-size:14px;box-shadow:0 5px 25px #0002}.summary button{flex:none;margin-top:10px;padding:10px 15px}textarea{width:100%;min-height:70px;border-radius:8px;padding:10px;font:inherit;margin-top:10px}footer{font-size:12px;color:#617087;margin-top:20px}@media(max-width:650px){.grid{grid-template-columns:1fr}.photo img{height:280px}main{padding:24px 14px 50px}}[hidden]{display:none!important}
+</style></head><body><main><header><small>SIGNSWIPE / TOURISM SIGN REVIEW 02</small><h1>간판으로 만나는<br>새 관광지 20곳.</h1><p>지난 20개는 승인 반영했어요. 이번에는 궁궐·사찰·박물관·정원 등 겹치지 않는 새 후보를 골랐어요.<span class="en">Twenty entrance signs and landmark nameplates to recognize while traveling in Korea.</span></p></header><div class="notice"><strong>컨펌 전용 · 본 앱에는 아직 추가하지 않았어요.</strong><br>사진마다 ‘좋아요 / 제외 / 다시 찾기’를 선택하고 아래에서 번호를 복사할 수 있어요. 선택은 이 화면에서만 유지돼요.<br>외부 출처 사진을 원본 비율로 표시합니다. 촬영일은 미확인(2023년 이후 보장 아님)이며, 재사용 허가는 별도 확인이 필요해요. 오래된 현판·간판·입구 동선은 현재와 다를 수 있어요. 사진 선택 승인과 서비스 이용허가는 별개입니다.</div><section class="grid" id="grid"></section><div class="summary" aria-live="polite"><div id="selection">사진을 확인한 뒤 번호를 골라주세요.</div><button id="copy" type="button">선택 번호 복사</button><textarea id="selection-text" readonly aria-label="선택 결과" hidden></textarea></div><footer>출처: 각 카드 원문 링크. 관광지 선정 참고: <a href="https://english.seoul.go.kr/seoul-accepts-submissions-of-incorrect-signboard-text/" target="_blank" rel="noopener">서울시 관광 안내 표지 자료</a>. 가격·운영시간·예약 가능 여부는 이번 후보 설명에 포함하지 않았습니다.</footer></main><script>
+const candidates=[
+  [
+    "서울 · 궁궐",
+    "덕수궁 대한문",
+    "Daehanmun / Deoksugung",
+    "덕수궁의 정문이에요. 한자 현판 大漢門을 보고 궁궐 입구를 알아봐요.",
+    "The main gate of Deoksugung Palace.",
+    "大漢門 현판",
+    "https://tong.visitkorea.or.kr/cms/resource/76/3108176_image2_1.JPG",
+    "https://japanese.visitkorea.or.kr/svc/whereToGo/locIntrdn/rgnContentsView.do?vcontsId=73324"
+  ],
+  [
+    "서울 · 궁궐",
+    "창경궁 홍화문",
+    "Honghwamun / Changgyeonggung",
+    "창경궁으로 들어가는 정문이에요. 창덕궁 돈화문과 이름을 구분해요.",
+    "The main entrance to Changgyeonggung, distinct from Changdeokgung.",
+    "弘化門 현판",
+    "https://tong.visitkorea.or.kr/cms/resource/32/2530932_image2_1.jpg",
+    "https://english.visitkorea.or.kr/svc/contents/contentsView.do?vcontsId=73016"
+  ],
+  [
+    "서울 · 왕실유산",
+    "종묘",
+    "Jongmyo Shrine",
+    "조선 왕실의 제례 문화를 만나는 유산 공간이에요. 세계유산 종묘 표지를 알아봐요.",
+    "A royal ancestral shrine associated with Joseon rituals.",
+    "세계유산 종묘 / WORLD HERITAGE Jongmyo",
+    "https://img.trippose.com/thum/1013060/800/533",
+    "https://en.trippose.com/tour/jongno-cheonggye-special-tourist-zone"
+  ],
+  [
+    "서울 · 궁궐",
+    "경희궁 흥화문",
+    "Heunghwamun / Gyeonghuigung",
+    "경희궁 입구의 전통 현판이에요. 창경궁의 홍화문과 다른 이름이에요.",
+    "The entrance gate of Gyeonghuigung, not Honghwamun at Changgyeonggung.",
+    "興化門 현판",
+    "https://devin.aks.ac.kr/image/b6b454c4-8cfd-4c74-9494-b2bf6c87a839?preset=orig",
+    "https://encykorea.aks.ac.kr/Article/E0003036"
+  ],
+  [
+    "서울 · 역사공간",
+    "운현궁",
+    "Unhyeongung",
+    "흥선대원군의 옛 거처를 살펴보는 역사 공간이에요.",
+    "A historic residence associated with Heungseon Daewongun.",
+    "雲峴宮 현판",
+    "https://static.liontech.com.tw/DS/go_images/7303/12334/12501/Q490392/Wongwt_%E9%9B%B2%E5%B3%B4%E5%AE%AE_%2817102864336%29.webp",
+    "https://go.liontravel.com/zh-tw/attraction/seoul-unhyeongung-q490392"
+  ],
+  [
+    "서울 · 사찰",
+    "조계사",
+    "Jogyesa Temple",
+    "도심에서 만나는 불교 사찰이에요. 예불 중인 공간에서는 조용히 관람해요.",
+    "A Buddhist temple in central Seoul; respect worshippers.",
+    "조계사 일주문 현판",
+    "https://cdn-ak.f.st-hatena.com/images/fotolife/k/kwwwww/20191109/20191109202527.jpg",
+    "https://wakamaga.com/entry/2019/11/09/204944"
+  ],
+  [
+    "서울 · 사찰",
+    "봉은사",
+    "Bongeunsa Temple",
+    "코엑스 인근의 불교 사찰이에요. 입구 현판으로 사찰을 구분해요.",
+    "A Buddhist temple near COEX in Seoul.",
+    "奉恩寺 현판",
+    "https://mediahub.seoul.go.kr/uploads/mediahub/2025/03/AfjUzBydBIsQDjkJljXsNhWMMCVKaBZN.jpg",
+    "https://mediahub.seoul.go.kr/archives/2013960"
+  ],
+  [
+    "서울 · 기념관",
+    "전쟁기념관",
+    "War Memorial of Korea",
+    "전쟁과 평화에 관한 전시를 보는 기념관이에요.",
+    "A memorial and museum with exhibitions about war and peace.",
+    "전쟁기념관 / THE WAR MEMORIAL OF KOREA",
+    "https://catbirdinkorea.wordpress.com/wp-content/uploads/2010/11/036.jpg?h=531&w=768",
+    "https://catbirdinkorea.wordpress.com/category/asia/south-korea/seoul/korean-war-memorial/"
+  ],
+  [
+    "서울 · 박물관",
+    "국립중앙박물관",
+    "National Museum of Korea",
+    "한국의 역사와 문화유산을 살펴보는 박물관이에요. 고궁박물관과 구분해요.",
+    "A museum of Korean history and cultural heritage.",
+    "국립중앙박물관 세로 안내 표지",
+    "https://mblogthumb-phinf.pstatic.net/MjAyNTAyMjZfMTkg/MDAxNzQwNDk3NTA5MDQ5.JVFn4tFaQ2-KsEfiXsYzj4B1M7I5E0oXFMRQkvn1lkYg.0ZKWxYrC2oheNCs4JyJlTed3eMo2AhaUmfkDB11J4sMg.JPEG/image.JPEG?type=w800",
+    "https://blog.naver.com/bulls0ne/223773980707"
+  ],
+  [
+    "서울 · 미술관",
+    "국립현대미술관 서울",
+    "MMCA Seoul",
+    "현대미술 전시를 보는 미술관이에요. MMCA와 서울 지점 표시를 함께 확인해요.",
+    "A contemporary art museum; look for the Seoul branch name.",
+    "MMCA / 국립현대미술관 서울",
+    "https://image.koreajoongangdaily.com/12172236.webp?format=jpg&height=636&imageId=12172236&width=960",
+    "https://www.koreajoongangdaily.com/lifestyle/mmca-to-host-special-exhibits-programs-at-all-branches-for-2025-korea-art-festival/12172124"
+  ],
+  [
+    "서울 · 역사관",
+    "서대문형무소역사관",
+    "Seodaemun Prison History Hall",
+    "독립운동과 수감의 역사를 배우는 역사관이에요. 관람 예절을 지켜요.",
+    "A history museum about imprisonment and the independence movement.",
+    "서대문형무소역사관 입구 글자",
+    "https://media-cdn.tripadvisor.com/media/photo-s/0f/f7/dd/c3/photo0jpg.jpg",
+    "https://www.tripadvisor.jp/Attraction_Review-g294197-d1440196-Reviews-Seodaemun_Prison_History_Hall-Seoul.html"
+  ],
+  [
+    "서울 · 박물관",
+    "서울역사박물관",
+    "Seoul Museum of History",
+    "서울의 옛 모습과 도시의 변화를 살펴보는 박물관이에요.",
+    "A museum tracing Seoul's history and urban development.",
+    "서울역사박물관 / Entrance",
+    "https://ak-d.tripcdn.com/images/1mi5g224x98mnw4zgF210.jpg?proc=source%2Ftrip",
+    "https://sg.trip.com/moments/detail/seoul-234-142691271/"
+  ],
+  [
+    "서울 · 식물원",
+    "서울식물원",
+    "Seoul Botanic Park",
+    "식물과 정원을 둘러보는 공간이에요. 온실·야외공원 안내는 별도로 확인해요.",
+    "A botanical park with gardens and greenhouse spaces.",
+    "서울식물원 / SEOUL BOTANIC PARK",
+    "https://cdn.imweb.me/upload/S20210303cccc2254e47ab/f03ce1cdb6fd0.jpg",
+    "https://webzine.i-sh.co.kr/573"
+  ],
+  [
+    "과천 · 공원",
+    "서울대공원",
+    "Seoul Grand Park",
+    "동물원과 공원 등 여러 시설을 만나는 공간이에요. 원하는 시설의 입구를 확인해요.",
+    "A park complex with a zoo and other facilities in Gwacheon.",
+    "서울대공원 / SEOUL GRAND PARK",
+    "https://grandpark.seoul.go.kr/upload/board/SP/13ecbcbb81584aad94b8966b70c157c5.jpg",
+    "https://grandpark.seoul.go.kr/board/view/en/S002006001001/B003.do?bbs_no=101671"
+  ],
+  [
+    "가평 · 수목원",
+    "아침고요수목원",
+    "Garden of Morning Calm",
+    "정원과 계절별 식물을 감상하는 수목원이에요.",
+    "A garden attraction known for seasonal plant displays.",
+    "아침고요수목원 / The Garden of Morningcalm",
+    "https://cf.creatrip.com/original/blog/12639/a6xd5497r5vs4l6owz8dog07n1ezacbr.jpg",
+    "https://creatrip.com/th/blog/12639"
+  ],
+  [
+    "부산 · 사찰",
+    "해동용궁사",
+    "Haedong Yonggungsa Temple",
+    "부산 해안에 있는 불교 사찰이에요. 계단과 관람 동선을 주의해요.",
+    "A coastal Buddhist temple in Busan.",
+    "海東龍宮寺 입구 현판",
+    "https://stat.ameba.jp/user_images/20240401/12/tomatoma-berry/7c/75/j/o1080081015420100295.jpg",
+    "https://ameblo.jp/tomatoma-berry/entry-12846641843.html"
+  ],
+  [
+    "부산 · 케이블카",
+    "송도해상케이블카",
+    "Songdo Marine Cable Car",
+    "바다 위를 지나는 케이블카 탑승 시설이에요. 출발 정거장을 확인해요.",
+    "A cable car attraction crossing the sea in Busan.",
+    "송도해상케이블카 / BUSAN AIR CRUISE",
+    "https://mblogthumb-phinf.pstatic.net/MjAyMzA3MDdfNDcg/MDAxNjg4NzExMTcxMzAx.6bOJk9ejVB16QU8X5Twjrs2TmE1ZUe1G3hs4YCQfLSYg.CoyRT--BLwHD0eqfcSN5eVQCbbsyFdeDB_xK7-u4pZwg.JPEG.hb2skmc/SE-CE94DCB1-96F1-4195-9D08-53F05532BD34.jpg?type=w800",
+    "https://blog.naver.com/hb2skmc/223149978596?viewType=pc"
+  ],
+  [
+    "부산 · 자연공원",
+    "태종대",
+    "Taejongdae",
+    "해안 절경과 산책로가 있는 관광지예요. 안내소와 탐방로 표지를 함께 봐요.",
+    "A coastal park with scenic viewpoints and walking trails.",
+    "태종대 표지석",
+    "https://ak-d.tripcdn.com/images/1mi0i324x985092ba565F.jpg?proc=source%2Ftrip",
+    "https://my.trip.com/moments/detail/busan-432-141217036?locale=en-MY"
+  ],
+  [
+    "경주 · 사찰",
+    "불국사",
+    "Bulguksa Temple",
+    "경주의 대표적인 불교 유산을 살펴보는 사찰이에요.",
+    "A Buddhist heritage site in Gyeongju.",
+    "佛國寺 현판",
+    "https://cdn.4travel.jp/img/thumbnails/imk/travelogue_pict/31/36/24/650x_31362458.jpg?updated_at=1384571550",
+    "https://4travel.jp/travelogue/10831630"
+  ],
+  [
+    "경주 · 역사유적",
+    "대릉원",
+    "Daereungwon Tomb Complex",
+    "신라 시대의 큰 무덤이 모인 유적지예요. 입구 이름과 관람 안내를 확인해요.",
+    "A historic complex of Silla-era burial mounds.",
+    "대릉원 입구 현판",
+    "https://ak-d.tripcdn.com/images/1mi5p224x8x8gnys43457.jpg?proc=source%2Ftrip",
+    "https://hk.trip.com/moments/detail/gyeongju-431-125810190/"
+  ]
+];
+const states=new Map();const grid=document.querySelector('#grid');
+candidates.forEach(([category,name,en,ko,english,clue,image,source],i)=>{const card=document.createElement('article');card.id='candidate-'+(i+1);const tag=document.createElement('div');tag.className='tag';tag.textContent=String(i+1).padStart(2,'0')+' · '+category;const photo=document.createElement('a');photo.className='photo';photo.href=image;photo.target='_blank';photo.rel='noopener';const img=document.createElement('img');img.src=image;img.alt=name+' 실제 간판·입구 사진 후보';img.loading='lazy';img.referrerPolicy='no-referrer';const fail=document.createElement('div');fail.className='failed';fail.hidden=true;fail.textContent='사진 연결이 차단되었거나 만료됐어요. 아래 원문 링크에서 확인해주세요.';img.onerror=()=>{img.hidden=true;fail.hidden=false};photo.append(img,fail);const body=document.createElement('div');body.className='body';const title=document.createElement('h2');title.textContent=name;const sub=document.createElement('span');sub.className='en';sub.textContent=en;title.append(sub);const p=document.createElement('p');p.textContent=ko;const ep=document.createElement('span');ep.className='en';ep.textContent=english;p.append(ep);const c=document.createElement('p');c.className='clue';c.textContent='찾아볼 단서: '+clue;const meta=document.createElement('p');meta.className='meta';meta.textContent='촬영일 미확인 · 서비스 재사용 허가 미확인 · 원본 비율 표시';const a=document.createElement('a');a.href=source;a.target='_blank';a.rel='noopener';a.textContent='사진 출처·원문 확인 ↗';const choices=document.createElement('div');choices.className='choices';for(const label of ['좋아요','제외','다시 찾기']){const b=document.createElement('button');b.type='button';b.textContent=label;b.setAttribute('aria-pressed','false');b.onclick=()=>{states.get(i)===label?states.delete(i):states.set(i,label);for(const button of choices.children)button.setAttribute('aria-pressed',String(states.get(i)===button.textContent));update()};choices.append(b)}body.append(title,p,c,meta,a,choices);card.append(tag,photo,body);grid.append(card)});
+function summary(){return ['좋아요','제외','다시 찾기'].map(label=>label+': '+([...states].filter(([i,s])=>s===label).map(([i])=>i+1).sort((a,b)=>a-b).join(', ')||'없음')).join('\n')}
+function update(){document.querySelector('#selection').textContent=summary();document.querySelector('#selection-text').value=summary()}
+document.querySelector('#copy').onclick=async()=>{const field=document.querySelector('#selection-text');field.hidden=false;field.value=summary();try{await navigator.clipboard.writeText(field.value);document.querySelector('#copy').textContent='복사했어요 · 채팅에 붙여넣어 주세요'}catch{field.focus();field.select();document.querySelector('#copy').textContent='아래 내용을 직접 복사해주세요'}};
+</script></body></html>
+
