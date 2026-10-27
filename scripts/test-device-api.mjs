@@ -1,0 +1,12 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {createDeviceGateway} from './device-api-gateway.mjs';
+const token='test-only-token-012345678901234567890';
+const use=async(options,check)=>{const server=createDeviceGateway({token,fetcher:async()=>({status:200,json:async()=>({ok:true})}),...options});await new Promise(r=>server.listen(0,'127.0.0.1',r));try{await check(`http://127.0.0.1:${server.address().port}`);}finally{server.closeAllConnections();await new Promise(r=>server.close(r));}};
+const headers={'X-SignSwipe-Test-Token':token};
+test('unknown paths and all static/secret files are never exposed',()=>use({},async base=>{for(const path of ['/','/.env','/.env.gemini','/signswipe-auth-config.js','/assets/signs/gs25-photo.png'])assert.equal((await fetch(base+path,{headers})).status,404);}));
+test('missing/wrong token cannot use APIs',()=>use({},async base=>{assert.equal((await fetch(base+'/api/places/status')).status,401);assert.equal((await fetch(base+'/api/places/status',{headers:{'X-SignSwipe-Test-Token':'wrong'}})).status,401);}));
+test('valid requests relay exact allowed URL without forwarding access token',()=>{let received;return use({fetcher:async(url,options)=>{received={url:String(url),options};return{status:200,json:async()=>({places:[]})};}},async base=>{assert.equal((await fetch(base+'/api/places/search?q=GS25',{headers})).status,200);assert.equal(received.url,'http://127.0.0.1:3010/api/places/search?q=GS25');assert.equal(received.options.headers['X-SignSwipe-Test-Token'],undefined);});});
+test('expiration and total-call budget are enforced',async()=>{await use({expiresAt:Date.now()-1},async base=>assert.equal((await fetch(base+'/api/places/status',{headers})).status,403));await use({maxCalls:1},async base=>{assert.equal((await fetch(base+'/api/places/status',{headers})).status,200);assert.equal((await fetch(base+'/api/places/status',{headers})).status,429);});});
+test('browser origins and non-JSON posts are blocked',()=>use({},async base=>{assert.equal((await fetch(base+'/api/places/status',{headers:{...headers,Origin:'https://evil.example'}})).status,403);assert.equal((await fetch(base+'/api/signs/analyze',{method:'POST',headers,body:'x'})).status,415);}));
+test('upstream errors do not expose internal diagnostics',()=>use({fetcher:async()=>{throw Error('PRIVATE');}},async base=>{const r=await fetch(base+'/api/places/status',{headers});assert.equal(r.status,502);assert.equal((await r.json()).error,'UPSTREAM_FAILED');}));

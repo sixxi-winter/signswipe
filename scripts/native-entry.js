@@ -9,5 +9,5 @@ if (Capacitor.isNativePlatform()) {
   resize();
   window.addEventListener('resize', resize);
   window.visualViewport?.addEventListener('resize', resize);
-  window.signSwipeNative = { App, Browser, Camera, CapacitorHttp, placesBaseUrl: __PLACES_BASE_URL__ };
+  window.signSwipeNative = { App, Browser, Camera, CapacitorHttp, placesBaseUrl: __PLACES_BASE_URL__, apiHeaders: __API_HEADERS__ };
 }

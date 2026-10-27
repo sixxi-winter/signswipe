@@ -21,10 +21,11 @@ test('file and unconfigured native bundles do not call a broken relative API', a
 });
 test('native requests use an explicit backend and parse JSON responses', async()=>{
   let requested;
-  const api=makeApi({window:{signSwipeNative:{placesBaseUrl:'http://127.0.0.1:3010',CapacitorHttp:{get:async options=>{requested=options;return {status:200,data:'{"places":[{"id":"sample"}]}'}}}}}});
+  const api=makeApi({window:{signSwipeNative:{placesBaseUrl:'http://127.0.0.1:3010',apiHeaders:{'X-SignSwipe-Test-Token':'test-token'},CapacitorHttp:{get:async options=>{requested=options;return {status:200,data:'{"places":[{"id":"sample"}]}'}}}}}});
   assert.equal((await api('/api/places/search?q=GS25')).places[0].id,'sample');
   assert.equal(requested.url,'http://127.0.0.1:3010/api/places/search?q=GS25');
   assert.equal(requested.readTimeout,15000);
+  assert.equal(requested.headers['X-SignSwipe-Test-Token'],'test-token');
 });
 test('native HTTP errors are not accepted as search results', async()=>{
   const api=makeApi({window:{signSwipeNative:{placesBaseUrl:'https://example.com',CapacitorHttp:{get:async()=>({status:503,data:{error:'private diagnostics'}})}}}});

@@ -32,7 +32,7 @@
   const native=window.signSwipeNative;
   if(native){
    if(!native.placesBaseUrl)throw Error('UNCONFIGURED');
-   const r=await native.CapacitorHttp.get({url:new URL(url,native.placesBaseUrl).href,connectTimeout:12000,readTimeout:15000,headers:{Accept:'application/json'}});
+   const r=await native.CapacitorHttp.get({url:new URL(url,native.placesBaseUrl).href,connectTimeout:12000,readTimeout:15000,headers:{Accept:'application/json',...native.apiHeaders}});
    if(r.status<200||r.status>=300)throw Error('REQUEST_FAILED');
    return typeof r.data==='string'?JSON.parse(r.data):r.data;
   }

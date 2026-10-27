@@ -106,7 +106,7 @@
   }
   async function request(payload){
     const native=window.signSwipeNative;
-    if(native){if(!native.placesBaseUrl)throw Error('NOT_CONFIGURED');const r=await native.CapacitorHttp.post({url:new URL('/api/signs/analyze',native.placesBaseUrl).href,headers:{'Content-Type':'application/json'},data:payload,connectTimeout:10000,readTimeout:40000});const d=typeof r.data==='string'?JSON.parse(r.data):r.data;if(r.status!==200)throw Error(d.error||'FAILED');return d.result;}
+    if(native){if(!native.placesBaseUrl)throw Error('NOT_CONFIGURED');const r=await native.CapacitorHttp.post({url:new URL('/api/signs/analyze',native.placesBaseUrl).href,headers:{'Content-Type':'application/json',...native.apiHeaders},data:payload,connectTimeout:10000,readTimeout:40000});const d=typeof r.data==='string'?JSON.parse(r.data):r.data;if(r.status!==200)throw Error(d.error||'FAILED');return d.result;}
     if(location.protocol==='file:')throw Error('NOT_CONFIGURED');
     controller=new AbortController();const timer=setTimeout(()=>controller.abort(),40000);
     try{const r=await fetch('/api/signs/analyze',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(payload),signal:controller.signal});const d=await r.json();if(!r.ok)throw Error(d.error||'FAILED');return d.result;}finally{clearTimeout(timer);}
