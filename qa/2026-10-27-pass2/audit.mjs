@@ -7,7 +7,7 @@ const root=fileURLToPath(new URL('../../',import.meta.url));
 const html=fs.readFileSync(path.join(root,'signswipe-prototype.html'),'utf8');
 const context=vm.createContext({console,window:{}});
 for(const match of html.matchAll(/<script src="([^"]+)"/g)) {
-  if(/audio\.js|auth|places|settings/.test(match[1]))continue;
+  if(/audio\.js|auth|places|settings|scan/.test(match[1]))continue;
   vm.runInContext(fs.readFileSync(path.join(root,match[1]),'utf8'),context,{filename:match[1]});
 }
 const first=html.indexOf('    const signs = [');

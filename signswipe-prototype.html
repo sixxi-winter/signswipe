@@ -191,7 +191,7 @@
     .undo { border: 0; color: var(--navy); background: transparent; font-size: 12px; font-weight: 900; }
     .undo[disabled] { opacity: .35; cursor: not-allowed; }
 
-    .bottom-tabs { display: grid; flex: 0 0 76px; grid-template-columns: repeat(4, 1fr); border-top: 1px solid var(--line); background: rgba(255,255,255,.95); }
+    .bottom-tabs { display: grid; flex: 0 0 76px; grid-template-columns: repeat(5, 1fr); border-top: 1px solid var(--line); background: rgba(255,255,255,.95); }
     .tab { display: grid; min-width: 0; place-items: center; gap: 2px; border: 0; color: #718096; background: transparent; font-size: 10px; font-weight: 800; }
     .tab .tab-symbol { font-size: 17px; line-height: 1; }
     .tab.active { color: var(--navy); }
@@ -544,6 +544,7 @@
           </section>
 
           <section class="screen" id="visit-screen" aria-label="Directions and reviews"><div id="visit-places-host"></div></section>
+          <section class="screen" id="scan-screen" aria-label="간판 사진 분석"><div class="page" id="scan-host"></div></section>
 
           <section class="screen" id="profile-screen" aria-label="Profile and settings">
             <div class="page">
@@ -563,6 +564,7 @@
         <nav class="bottom-tabs" aria-label="Main navigation">
           <button class="tab active" type="button" data-go="discover" aria-current="page"><span class="tab-symbol" aria-hidden="true">⌁</span><span>Discover</span></button>
           <button class="tab" type="button" data-go="saved"><span class="tab-symbol" aria-hidden="true">▤</span><span id="library-tab-label"></span></button>
+          <button class="tab scan-tab" type="button" data-go="scan" aria-label="간판 사진 분석"><span class="tab-symbol" aria-hidden="true"><svg width="25" height="25" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 6h4l2-3h4l2 3h4a2 2 0 0 1 2 2v11a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2Z"/><circle cx="12" cy="13" r="4"/></svg></span><span id="scan-tab-label"></span></button>
           <button class="tab" type="button" data-go="visit"><span class="tab-symbol" aria-hidden="true">⌖</span><span id="visit-tab-label"></span></button>
           <button class="tab" type="button" data-go="profile"><span class="tab-symbol" aria-hidden="true">◉</span><span>Profile</span></button>
         </nav>
@@ -1287,5 +1289,6 @@
   <script src="signswipe-auth.js"></script>
   <script src="signswipe-places.js"></script>
   <script src="signswipe-settings.js"></script>
+  <script src="signswipe-scan.js"></script>
 </body>
 </html>

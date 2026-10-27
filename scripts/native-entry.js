@@ -1,6 +1,7 @@
 import { Capacitor, CapacitorHttp } from '@capacitor/core';
 import { App } from '@capacitor/app';
 import { Browser } from '@capacitor/browser';
+import { Camera } from '@capacitor/camera';
 
 if (Capacitor.isNativePlatform()) {
   document.documentElement.classList.add('native-app');
@@ -8,5 +9,5 @@ if (Capacitor.isNativePlatform()) {
   resize();
   window.addEventListener('resize', resize);
   window.visualViewport?.addEventListener('resize', resize);
-  window.signSwipeNative = { App, Browser, CapacitorHttp, placesBaseUrl: __PLACES_BASE_URL__ };
+  window.signSwipeNative = { App, Browser, Camera, CapacitorHttp, placesBaseUrl: __PLACES_BASE_URL__ };
 }

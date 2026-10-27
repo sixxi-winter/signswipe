@@ -3,7 +3,7 @@ import vm from 'node:vm';
 const root=new URL('./',import.meta.url);
 const html=await readFile(new URL('signswipe-prototype.html',root),'utf8');
 const context=vm.createContext({window:{}});
-const sources=[...html.matchAll(/<script src="(signswipe-[a-z-]+\.js)"><\/script>/g)].map(m=>m[1]).filter(s=>!s.includes('auth')&&!s.includes('audio'));
+const sources=[...html.matchAll(/<script src="(signswipe-[a-z-]+\.js)"><\/script>/g)].map(m=>m[1]).filter(s=>!s.includes('auth')&&!s.includes('audio')&&!s.includes('places')&&!s.includes('settings')&&!s.includes('scan'));
 for(const src of sources) vm.runInContext(await readFile(new URL(src,root),'utf8'),context,{filename:src});
 const start=html.indexOf('    const signs = [');
 const end=html.indexOf('    const originalSignOrder',start);

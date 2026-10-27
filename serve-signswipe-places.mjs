@@ -2,6 +2,7 @@ import http from 'node:http';
 import {readFile, realpath} from 'node:fs/promises';
 import path from 'node:path';
 import {fileURLToPath} from 'node:url';
+import {handleScan} from './signswipe-scan-server.mjs';
 const root=await realpath(fileURLToPath(new URL('.',import.meta.url)));
 const key=process.env.GOOGLE_PLACES_API_KEY;
 const demo=process.env.GOOGLE_PLACES_DEMO==='true';
@@ -10,10 +11,11 @@ let calls=[];
 const json=(res,status,body)=>{res.writeHead(status,{'Content-Type':'application/json; charset=utf-8','Cache-Control':'no-store','X-Content-Type-Options':'nosniff'});res.end(JSON.stringify(body));};
 const server=http.createServer(async(req,res)=>{
  try {
-  if(req.method!=='GET')return json(res,405,{error:'GET only'});
   const u=new URL(req.url,'http://localhost');
   if(req.headers.host!==`localhost:${port}`&&req.headers.host!==`127.0.0.1:${port}`)return json(res,403,{error:'Local access only'});
   if(req.headers.origin&&!['http://localhost:'+port,'http://127.0.0.1:'+port].includes(req.headers.origin))return json(res,403,{error:'Origin rejected'});
+  if(u.pathname==='/api/signs/analyze')return await handleScan(req,res,json);
+  if(req.method!=='GET')return json(res,405,{error:'GET only'});
   if(u.pathname==='/api/places/status')return json(res,200,{configured:!!key});
   if(u.pathname.startsWith('/api/places/')){
    if(!key)return json(res,503,{error:'Places API 키가 설정되지 않았어요. 서버의 GOOGLE_PLACES_API_KEY를 설정해주세요.'});
@@ -33,6 +35,7 @@ const server=http.createServer(async(req,res)=>{
    return json(res,200,{...await result.json(),demoMode:demo});
   }
   const name=u.pathname==='/'?'signswipe-prototype.html':decodeURIComponent(u.pathname.slice(1));
+  if(name==='signswipe-scan-server.mjs')return json(res,404,{error:'Not found'});
   if(!/^signswipe-[a-z0-9-]+\.(html|js)$/.test(name)&&!/^assets\/[a-zA-Z0-9/_-]+\.(png|jpg|jpeg|webp|mp3)$/.test(name))return json(res,404,{error:'Not found'});
   const target=await realpath(path.resolve(root,name));if(!target.startsWith(root+path.sep))return json(res,404,{error:'Not found'});
   const ext=path.extname(name);const type={'.html':'text/html; charset=utf-8','.js':'text/javascript; charset=utf-8','.png':'image/png','.jpg':'image/jpeg','.jpeg':'image/jpeg','.webp':'image/webp','.mp3':'audio/mpeg'}[ext];
