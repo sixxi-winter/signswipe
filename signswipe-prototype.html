@@ -424,6 +424,33 @@
     .gesture-icon.tap { background: #f0f1f3; color: #202124; font-size: 23px; }
     #onboard-one #swipe-guide-buttons { font-size: 12px; line-height: 1.5; }
     .onboard-actions { flex-shrink: 0; }
+    [hidden] { display: none !important; }
+    #saved-screen { overflow: hidden; }
+    .library-layout { display: flex; height: 100%; min-height: 0; }
+    .library-rail { width: 72px; flex-shrink: 0; background: #f2f5fa; border-right: 1px solid #e3e5e9; padding: 18px 6px; }
+    .library-rail button { width: 100%; min-height: 64px; margin-bottom: 10px; padding: 10px 3px; border: 0; border-radius: 15px; background: transparent; color: #202124; font: inherit; font-size: 13px; font-weight: 800; cursor: pointer; }
+    .library-rail button[aria-pressed="true"] { background: white; color: #164da0; box-shadow: 0 4px 12px #17365d0b; }
+    .library-rail .en { font-size: 11px; font-weight: 400; margin-top: 6px; }
+    .library-content { flex: 1; min-width: 0; overflow-y: auto; overscroll-behavior: contain; }
+    .library-content .page-heading { padding: 22px 16px 12px; }
+    .library-content .saved-search { margin: 0 16px 12px; }
+    .library-content .saved-list { margin: 0 16px; border: 0; border-radius: 0; }
+    .library-content .saved-row { grid-template-columns: 60px minmax(0, 1fr); gap: 10px; padding: 15px 0; }
+    .library-content .saved-row .thumb { width: 60px; height: 60px; }
+    .library-content .thumb img { object-fit: contain; }
+    .library-content .saved-row .row-pill { grid-column: 2; justify-self: start; background: #f1f4fa; margin-top: -3px; }
+    .library-content .saved-row strong { overflow-wrap: anywhere; }
+    .library-content .empty-state { padding: 24px 14px; }
+    .library-content .saved-search label { font-size: 13px; }
+    #visit-places-host .places-body { max-height: none; overflow: visible; border-radius: 0; padding: 24px 20px; }
+    #visit-places-host h2 { margin: 0 0 14px; font-size: 24px; }
+    #visit-places-host button { min-height: 44px; cursor: pointer; }
+    #visit-places-host p { font-size: 14px; line-height: 1.6; }
+    #visit-places-host .en { font-size: 12px; }
+    #visit-places-host input { width: 100%; padding: 13px; border: 1px solid #cad4e0; border-radius: 12px; font: inherit; margin: 10px 0; }
+    #visit-places-host .place-result { display: block; width: 100%; text-align: left; border: 1px solid #d8e0e9; background: white; border-radius: 14px; padding: 16px; margin: 12px 0; color: var(--ink); }
+    #visit-places-host article { border: 1px solid #d8e0e9; border-radius: 14px; padding: 14px; margin-top: 12px; overflow-wrap: anywhere; }
+    #visit-places-host a { color: #164da0; display: block; margin: 12px 0; }
   </style>
 </head>
 <body>
@@ -490,22 +517,18 @@
             </div>
           </section>
 
-          <section class="screen" id="learn-screen" aria-label="Today’s learning">
-            <div class="page">
-              <div class="page-heading"><h2>Recognize</h2><p>Practice what each sign lets you do.</p></div>
-              <div id="review-list" class="review-list"></div>
-              <section id="caught-up" hidden class="empty-state"><div><div class="empty-symbol" aria-hidden="true">✓</div><h3>You are all caught up</h3><p>Your saved signs will appear here when they are ready to review.</p></div></section>
-            </div>
-          </section>
-
-          <section class="screen" id="saved-screen" aria-label="Saved signs">
-            <div class="page">
-              <div class="page-heading"><h2>Saved places</h2><p>Keep signs that will help during your trip.</p></div>
+          <section class="screen" id="saved-screen" aria-label="Sign library">
+            <div class="library-layout">
+              <aside class="library-rail" aria-label="Library filters"><button type="button" data-library-filter="all" aria-pressed="true"></button><button type="button" data-library-filter="saved" aria-pressed="false"></button></aside>
+            <div class="page library-content">
+              <div class="page-heading"><h2 id="library-title"></h2><p id="library-description"></p></div>
               <div class="saved-search"><label for="saved-query" id="saved-search-label">간판 이름 또는 설명 검색</label><input id="saved-query" type="search" placeholder="GS25, 편의점, pharmacy…" autocomplete="off"><button type="button" id="saved-search-clear">검색 지우기</button><p id="saved-search-status" role="status" aria-live="polite"></p></div>
               <div class="saved-list" id="saved-list"></div>
               <section class="empty-state" id="saved-empty"><div><div class="empty-symbol" aria-hidden="true">♡</div><h3>Save places for your trip</h3><p>Swipe right in Discover and the signs you need will be here.</p><button class="primary-wide" type="button" data-go="discover">Browse travel signs</button></div></section>
-            </div>
+            </div></div>
           </section>
+
+          <section class="screen" id="visit-screen" aria-label="Directions and reviews"><div id="visit-places-host"></div></section>
 
           <section class="screen" id="profile-screen" aria-label="Profile and settings">
             <div class="page">
@@ -524,8 +547,8 @@
 
         <nav class="bottom-tabs" aria-label="Main navigation">
           <button class="tab active" type="button" data-go="discover" aria-current="page"><span class="tab-symbol" aria-hidden="true">⌁</span><span>Discover</span></button>
-          <button class="tab" type="button" data-go="learn"><span class="tab-symbol" aria-hidden="true">✓</span><span>Recognize</span></button>
-          <button class="tab" type="button" data-go="saved"><span class="tab-symbol" aria-hidden="true">♡</span><span>Saved</span></button>
+          <button class="tab" type="button" data-go="saved"><span class="tab-symbol" aria-hidden="true">▤</span><span id="library-tab-label"></span></button>
+          <button class="tab" type="button" data-go="visit"><span class="tab-symbol" aria-hidden="true">⌖</span><span id="visit-tab-label"></span></button>
           <button class="tab" type="button" data-go="profile"><span class="tab-symbol" aria-hidden="true">◉</span><span>Profile</span></button>
         </nav>
 
@@ -806,6 +829,7 @@
     }
 
     function setTab(destination) {
+      if (destination === 'learn') destination = 'saved';
       resetPronunciation();
       $$('.screen').forEach((screen) => screen.classList.remove('active'));
       $(`#${destination}-screen`).classList.add('active');
@@ -816,6 +840,7 @@
       });
       if (destination === 'saved') renderSaved();
       if (destination === 'learn') renderLearn();
+      if (destination === 'visit') window.signSwipePlaces?.mount();
     }
 
     function flashCard(direction) {
@@ -912,13 +937,32 @@
     bilingual($('#saved-search-label'), '간판 이름 또는 설명 검색', 'Search sign names or descriptions');
     bilingual($('#saved-search-clear'), '검색 지우기', 'Clear search');
     bilingual($('#saved-detail-close'), '닫기', 'Close');
+    [
+      ['보관함','Library','招牌库','ライブラリ','招牌庫','招牌庫'],
+      ['전체','History','全部记录','履歴','全部紀錄','全部紀錄'],
+      ['길찾기·리뷰','Visit & reviews','路线与评价','経路・クチコミ','路線與評論','路線與評論'],
+      ['스와이프한 간판만 모았어요.','Only signs you have swiped appear here.','这里只显示已滑动过的招牌。','スワイプした看板だけを表示します。','這裡只顯示滑動過的招牌。','呢度只會顯示滑動過嘅招牌。'],
+      ['저장한 간판만 모았어요.','Your saved signs, all in one place.','在这里查看收藏的招牌。','保存した看板をまとめて表示します。','在這裡查看收藏的招牌。','喺呢度睇收藏嘅招牌。']
+    ].forEach(registerTravelText);
+    bilingual($('#library-title'), '보관함', 'Library');
+    bilingual($('#library-tab-label'), '보관함', 'Library');
+    bilingual($('#visit-tab-label'), '길찾기·리뷰', 'Visit & reviews');
+    let libraryFilter = 'all';
+    $$('[data-library-filter]').forEach(button => {
+      bilingual(button, button.dataset.libraryFilter === 'all' ? '전체' : '저장', button.dataset.libraryFilter === 'all' ? 'History' : 'Saved');
+      button.addEventListener('click', () => { libraryFilter = button.dataset.libraryFilter; renderSaved(); });
+    });
     function renderSaved() {
       const list = $('#saved-list');
-      const savedSigns = signs.filter((sign) => state.saved.has(sign.id));
+      const savedSigns = signs.filter((sign) => libraryFilter === 'saved' ? state.saved.has(sign.id) : state.seen.has(sign.id));
+      $$('[data-library-filter]').forEach(button => button.setAttribute('aria-pressed', button.dataset.libraryFilter === libraryFilter));
+      bilingual($('#library-description'), libraryFilter === 'all' ? '스와이프한 간판만 모았어요.' : '저장한 간판만 모았어요.', libraryFilter === 'all' ? 'Only signs you have swiped appear here.' : 'Your saved signs, all in one place.');
       const query = normalizeSearch($('#saved-query').value);
       const matches = savedSigns.filter(sign => !query || savedSearchIndex.get(sign.id).includes(query));
       list.innerHTML = '';
       $('#saved-empty').hidden = savedSigns.length > 0;
+      bilingual($('#saved-empty h3'), libraryFilter === 'all' ? '아직 넘겨본 간판이 없어요' : '여행에 필요한 간판을 저장하세요', libraryFilter === 'all' ? 'No swiped signs yet' : 'Save places for your trip');
+      bilingual($('#saved-empty p'), libraryFilter === 'all' ? '간판 찾기에서 저장하거나 넘긴 간판만 여기에 보여요.' : '간판 찾기에서 오른쪽으로 넘기면 여기에 저장돼요.', libraryFilter === 'all' ? 'Only signs you save or skip in Discover appear here.' : 'Swipe right in Discover and the signs you need will be here.');
       list.hidden = matches.length === 0;
       $('#saved-search-status').hidden = !query;
       bilingual($('#saved-search-status'), matches.length ? `검색 결과 ${matches.length}개` : '검색 결과가 없어요. 다른 이름이나 설명으로 검색해 보세요.', matches.length ? `${matches.length} results` : 'No results. Try another name or description.');
@@ -928,35 +972,14 @@
         button.type = 'button';
         button.innerHTML = `<span class="thumb"><img src="${sign.image}" referrerpolicy="no-referrer" alt=""></span><span><strong>${sign.korean}</strong><span class="saved-meaning"></span></span><span class="row-pill">Saved</span>`;
         bilingual(button.querySelector('.saved-meaning'), sign.meaningKo, sign.meaning);
+        bilingual(button.querySelector('.row-pill'), state.saved.has(sign.id) ? '저장한 간판' : '넘긴 간판', state.saved.has(sign.id) ? 'Saved signs' : 'Skipped sign');
         button.addEventListener('click', () => openSavedDetail(sign));
         list.appendChild(button);
       });
     }
 
-    function renderLearn() {
-      resetPronunciation();
-      const seen = signs.filter(sign => state.seen.has(sign.id));
-      const list = $('#review-list');
-      list.replaceChildren();
-      bilingual($('#learn-screen .page-heading p'), '저장하거나 넘긴 간판을 스크롤해서 다시 보세요. 누르면 상세가 열려요.', 'Scroll through saved or skipped signs. Tap for details.');
-      $('#caught-up').hidden = seen.length > 0;
-      bilingual($('#caught-up h3'), '아직 넘겨본 간판이 없어요', 'No swiped signs yet');
-      bilingual($('#caught-up p'), '간판 찾기에서 저장하거나 넘긴 간판만 여기에 보여요.', 'Only signs you save or skip in Discover appear here.');
-      seen.forEach(sign => {
-        const button = document.createElement('button');
-        button.type = 'button';
-        button.className = 'review-card review-list-item';
-        const image = document.createElement('img');
-        image.referrerPolicy = 'no-referrer'; image.src = sign.image; image.alt = sign.alt; image.loading = 'lazy';
-        const title = document.createElement('h3'); title.textContent = sign.korean;
-        const meaning = document.createElement('p'); bilingual(meaning, sign.meaningKo, sign.meaning);
-        const badge = document.createElement('span'); badge.className = 'row-pill';
-        bilingual(badge, state.saved.has(sign.id) ? '저장한 간판' : '넘긴 간판', state.saved.has(sign.id) ? 'Saved signs' : 'Skipped sign');
-        button.append(image, title, meaning, badge);
-        button.addEventListener('click', () => openSavedDetail(sign));
-        list.append(button);
-      });
-    }
+    // Compatibility for account sync: history now lives in the unified library.
+    function renderLearn() { renderSaved(); }
 
     let onboardingStep = 1;
     let editingLanguage = false;
