@@ -277,6 +277,9 @@
     .step-line span { height: 5px; flex: 1; border-radius: 10px; background: #d8e0e7; }
     .step-line span.active { background: var(--navy); }
     .onboard-content { flex: 1; }
+    .onboard-feature .feature-symbol { display: grid; place-items: center; width: 88px; height: 88px; margin: 0 0 28px; border-radius: 24px; background: #edf3ff; color: #174ea6; font-size: 48px; }
+    .onboard-feature .feature-body { font-size: 17px; }
+    .onboard-feature .feature-note { margin-top: 24px; padding: 16px; border-radius: 16px; background: #f5f7fb; font-size: 14px; }
     .onboard-content h1 { max-width: 330px; margin: 0; color: var(--navy); font-size: 38px; letter-spacing: -.075em; line-height: 1.04; }
     .onboard-content p { max-width: 330px; margin: 15px 0 0; color: var(--muted); font-size: 15px; line-height: 1.55; }
     .onboard-art { position: relative; height: 242px; margin-top: 42px; border-radius: 25px; overflow: hidden; background: var(--navy); box-shadow: 0 15px 28px rgba(23,54,93,.2); }
@@ -1024,20 +1027,19 @@
     function showOnboardingStep(step) {
       onboardingStep = step;
       const first = step === 1;
-      $('#onboard-one').hidden = !first;
-      $('#onboard-two').hidden = step !== 2;
-      $('#onboard-three').hidden = step !== 3;
-      $('#onboard-step').textContent = `${step} / 3`;
-      $('#step-one').classList.toggle('active', first);
-      $('#step-two').classList.toggle('active', step === 2);
-      $('#step-three').classList.toggle('active', step === 3);
-      bilingual($('#onboard-next'), step === 3 ? '완료' : '계속', step === 3 ? 'Done' : 'Continue');
-      bilingual($('#onboard-skip'), first ? '바로 시작' : '뒤로', first ? 'Skip setup' : 'Back');
+      const pages = ['onboard-one', 'onboard-scan', 'onboard-visit', 'onboard-two', 'onboard-three'];
+      pages.forEach((id, index) => { $('#' + id).hidden = index !== step - 1; });
+      $('#onboard-step').textContent = `${step} / ${pages.length}`;
+      $('#onboard-step').hidden = editingLanguage;
+      $('.step-line').hidden = editingLanguage;
+      $$('.step-line span').forEach((marker, index) => marker.classList.toggle('active', index === step - 1));
+      bilingual($('#onboard-next'), step === 5 ? '완료' : '계속', step === 5 ? 'Done' : 'Continue');
+      bilingual($('#onboard-skip'), first ? '설명 건너뛰기' : '뒤로', first ? 'Skip introduction' : 'Back');
       $('#onboard-skip').hidden = editingLanguage;
     }
 
     $('#onboard-next').addEventListener('click', () => {
-      if (onboardingStep === 3) {
+      if (onboardingStep === 5) {
         if (!editingLanguage) applyCategoryPriority();
         rememberOnboarding();
         $('#onboarding').hidden = true;
@@ -1046,7 +1048,7 @@
       } else showOnboardingStep(onboardingStep + 1);
     });
     $('#onboard-skip').addEventListener('click', () => {
-      showOnboardingStep(onboardingStep === 1 ? 3 : onboardingStep - 1);
+      showOnboardingStep(onboardingStep === 1 ? 4 : onboardingStep - 1);
     });
     $$('#category-grid .category-option').forEach((button, index) => {
       button.dataset.category = ['transport','essentials','food','support'][index];
@@ -1206,6 +1208,27 @@
     const stepMarker = document.createElement('span');
     stepMarker.id = 'step-three';
     $('#step-two').after(stepMarker);
+    const featureGuides = [
+      { id: 'scan', icon: '▣', titleKo: '모르는 간판은 찍어서 찾아요', title: 'Discover signs with a photo',
+        bodyKo: '하단 가운데 카메라를 눌러 간판을 촬영하거나 사진을 고르세요. 사진을 확인하고 분석하면 어떤 곳인지 알려드려요.', body: 'Tap the center camera tab to take or choose a sign photo. Review it, then analyze it to learn what kind of place it is.',
+        noteKo: 'AI 분석은 틀릴 수 있어요. 얼굴·개인정보는 피해서 찍어주세요.', note: 'AI can make mistakes. Keep faces and personal information out of the photo.' },
+      { id: 'visit', icon: '⌖', titleKo: '리뷰를 보고 길을 찾아요', title: 'Check reviews and find your way',
+        bodyKo: '하단의 길찾기·리뷰에서 지역과 매장 이름을 검색하세요. 방문할 지점을 고르고 Google 리뷰를 확인한 뒤, 지도 앱에서 길을 찾을 수 있어요.', body: 'In Visit & reviews, search by business and area. Choose a branch, read Google reviews, then open directions in your map app.',
+        noteKo: '간판 사진 속 지점과 검색한 지점은 다를 수 있어요. 방문할 지점의 주소를 확인하세요.', note: 'The photo may show a different branch. Check the address before you go.' }
+    ];
+    featureGuides.forEach(guide => {
+      const page = document.createElement('div');
+      page.id = 'onboard-' + guide.id;
+      page.className = 'onboard-content onboard-feature';
+      page.hidden = true;
+      page.innerHTML = '<div class="feature-symbol" aria-hidden="true"></div><h1></h1><p class="feature-body"></p><p class="feature-note"></p>';
+      page.querySelector('.feature-symbol').textContent = guide.icon;
+      bilingual(page.querySelector('h1'), guide.titleKo, guide.title);
+      bilingual(page.querySelector('.feature-body'), guide.bodyKo, guide.body);
+      bilingual(page.querySelector('.feature-note'), guide.noteKo, guide.note);
+      $('#onboard-two').before(page);
+      $('.step-line').append(document.createElement('span'));
+    });
     function selectLocale(locale) {
       selectedLocale = locale;
       const searchExamples = {en:'GS25, 편의점, convenience store…','zh-CN':'GS25, 편의점, 便利店…',ja:'GS25, 편의점, コンビニ…','zh-TW':'GS25, 편의점, 便利商店…','zh-HK':'GS25, 편의점, 便利店…'};
@@ -1239,7 +1262,7 @@
     languageSetting.addEventListener('click', () => {
       editingLanguage = true;
       $('#onboarding').hidden = false;
-      showOnboardingStep(3);
+      showOnboardingStep(5);
     });
     bilingual($('#swipe-intro-copy'), '카드에 손가락을 대고 옆으로 밀어 보세요. 이 동작을 스와이프라고 해요.', 'Touch a card and slide it sideways. This is called a swipe.');
     bilingual($('#swipe-guide-left'), '왼쪽으로 밀기 · 다음 간판', 'Swipe left to skip to the next sign.');

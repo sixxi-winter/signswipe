@@ -8,6 +8,13 @@ const signSwipeLocales = {
 };
 // English source, Simplified Chinese, Japanese, Taiwan Traditional, Hong Kong Traditional.
 const localeRows = [
+ ['Skip introduction','跳过介绍','説明をスキップ','略過介紹','略過介紹'],
+ ['Discover signs with a photo','拍照识别招牌','写真で看板を調べよう','拍照認識招牌','影相認識招牌'],
+ ['Tap the center camera tab to take or choose a sign photo. Review it, then analyze it to learn what kind of place it is.','点击底部中间的相机，拍摄或选择招牌照片。确认照片后，点击分析，了解这是什么场所。','下中央のカメラから看板を撮影するか、写真を選びます。写真を確認して分析すると、どんな場所かがわかります。','點選底部中央的相機，拍攝或選擇招牌照片。確認照片後再分析，了解這是什麼場所。','撳底部中間嘅相機，影低招牌或者揀相。確認照片後再分析，就可以了解係咩地方。'],
+ ['AI can make mistakes. Keep faces and personal information out of the photo.','AI分析可能出错。拍摄时请避开人脸和个人信息。','AIの分析には誤りがある場合があります。顔や個人情報が写らないようにしてください。','AI分析可能出錯。拍攝時請避開人臉與個人資料。','AI分析可能有錯。影相時請避開人面同個人資料。'],
+ ['Check reviews and find your way','查看评价，轻松出行','口コミを見て、行き方を調べよう','查看評論，找到路線','睇評價，搵路線'],
+ ['In Visit & reviews, search by business and area. Choose a branch, read Google reviews, then open directions in your map app.','在路线与评价中输入地区和店名。选择要去的分店，查看Google评价，再打开地图导航。','「行き方・口コミ」でエリアと店名を検索。行きたい店舗を選び、Googleの口コミを確認してから地図アプリで経路を調べられます。','在路線與評論中輸入地區與店名。選擇要去的分店，查看Google評論，再開啟地圖查詢路線。','喺路線同評價輸入地區同店名。揀想去嘅分店，睇Google評價，再開地圖搵路。'],
+ ['The photo may show a different branch. Check the address before you go.','照片中的店铺可能不是您选的分店。出发前请确认地址。','写真とは別の店舗が表示される場合があります。出発前に住所を確認しましょう。','照片中的店家可能不是您選的分店。出發前請確認地址。','相入面未必係你揀嘅分店。出發前記得確認地址。'],
  ['Scroll through saved or skipped signs. Tap for details.','上下滚动查看收藏或跳过的招牌，点击查看详情。','保存・スキップした看板をスクロールして、タップで詳細を確認できます。','上下捲動查看收藏或略過的招牌，點選查看詳細資訊。','上下捲動睇收藏或略過嘅招牌，點按睇詳情。'],
  ['Skipped sign','跳过的招牌','スキップした看板','略過的招牌','略過嘅招牌'],
  ['Review signs you saved or skipped.','复习收藏或跳过的招牌。','保存・スキップした看板を見返しましょう。','複習收藏或略過的招牌。','重溫收藏或略過嘅招牌。'],
