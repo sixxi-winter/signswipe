@@ -2,9 +2,33 @@
   'use strict';
   const validIds = new Set(signs.map(s => s.id));
   const config = window.signSwipeAuthConfig || {};
+  const native = window.signSwipeNative;
+  const nativeRedirect = 'com.signswipe.app://auth/callback';
   let client, userId = null, busy = false, ready = false, generation = 0;
   let syncChain = Promise.resolve();
   let pending = {};
+  let pendingCallback = null, handlingCallback = false;
+  async function handleCallback(url) {
+    let callback;
+    try { callback = new URL(url); } catch { return; }
+    if (callback.protocol !== 'com.signswipe.app:' || callback.hostname !== 'auth' || callback.pathname !== '/callback') return;
+    if (!client || !ready) { pendingCallback=url; return; }
+    if (handlingCallback) return;
+    handlingCallback=true;
+    try {
+      await native.Browser.close().catch(()=>{});
+      if (callback.searchParams.has('error') || !callback.searchParams.get('code')) throw Error('OAuth callback failed');
+      const {data,error}=await client.auth.exchangeCodeForSession(callback.searchParams.get('code'));
+      if(error)throw error;
+      await hydrate(data.session?.user);
+      $('#onboarding').hidden=true;setTab('profile');dialog.close();
+    } catch { message(12);if(!dialog.open)dialog.showModal(); }
+    finally {busy=false;handlingCallback=false;refresh();}
+  }
+  if(native){
+    native.App.addListener('appUrlOpen',event=>handleCallback(event.url));
+    native.Browser.addListener('browserFinished',()=>{if(!handlingCallback){busy=false;message(userId?8:10);refresh();}});
+  }
   const savedKey = id => `signswipe:saved:${id || 'guest'}`;
   const pendingKey = id => `signswipe:pending:${id}`;
   function read(key, fallback) { try { return JSON.parse(localStorage.getItem(key)) ?? fallback; } catch { return fallback; } }
@@ -145,9 +169,14 @@
     rememberOnboarding();
     try { sessionStorage.setItem('signswipe:oauth-return', String(Date.now())); } catch {}
     try {
-      const redirectTo = location.origin + location.pathname;
-      const { error } = await client.auth.signInWithOAuth({provider,options:{redirectTo}});
+      const redirectTo = native ? nativeRedirect : location.origin + location.pathname;
+      const { data, error } = await client.auth.signInWithOAuth({provider,options:{redirectTo,skipBrowserRedirect:!!native}});
       if (error) throw error;
+      if(native){
+        const url=new URL(data.url);
+        if(url.protocol!=='https:'||url.origin!==new URL(config.supabaseUrl).origin)throw Error('Unexpected OAuth origin');
+        await native.Browser.open({url:url.href});
+      }
     } catch { message(12); busy = false; refresh(); }
   }
   google.addEventListener('click',()=>login('google'));
@@ -159,7 +188,7 @@
   async function start() {
     refresh();
     if (!config.supabaseUrl || !config.supabasePublishableKey) { message(6); return; }
-    if (!['https:','http:'].includes(location.protocol) || (location.protocol==='http:' && !['localhost','127.0.0.1'].includes(location.hostname))) {message(7);return;}
+    if (!native && (!['https:','http:'].includes(location.protocol) || (location.protocol==='http:' && !['localhost','127.0.0.1'].includes(location.hostname)))) {message(7);return;}
     try {
       const { createClient } = await import('https://esm.sh/@supabase/supabase-js@2.57.4');
       client = createClient(config.supabaseUrl, config.supabasePublishableKey, {auth:{flowType:'pkce',detectSessionInUrl:false,persistSession:true,autoRefreshToken:true}});
@@ -172,6 +201,10 @@
       }
       const {data,error}=await client.auth.getSession(); if(error)throw error;
       ready=true;await hydrate(data.session?.user);
+      if(native){
+        const launch=await native.App.getLaunchUrl();
+        if(pendingCallback||launch?.url){const url=pendingCallback||launch.url;pendingCallback=null;await handleCallback(url);}
+      }
       try {
         const started = Number(sessionStorage.getItem('signswipe:oauth-return'));
         if (started && Date.now()-started >= 0 && Date.now()-started < 60*60*1000) {

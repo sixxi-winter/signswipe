@@ -1,0 +1,15 @@
+import { execFileSync } from 'node:child_process';
+import { fileURLToPath } from 'node:url';
+const root = fileURLToPath(new URL('../', import.meta.url));
+const run = (command, args) => execFileSync(command, args, { cwd: root, stdio: 'inherit' });
+execFileSync('npm', ['run','ios:sync'], { cwd: root, stdio:'inherit', env:{...process.env,SIGNSWIPE_PLACES_BASE_URL:process.env.SIGNSWIPE_PLACES_BASE_URL||'http://127.0.0.1:3010'} });
+const listing = JSON.parse(execFileSync('xcrun', ['simctl', 'list', 'devices', 'available', '-j'], { encoding: 'utf8' }));
+const devices = Object.values(listing.devices).flat().filter(device => device.name.startsWith('iPhone'));
+const device = devices.find(device => device.state === 'Booted') || devices.find(device => device.name === 'iPhone 17 Pro') || devices[0];
+if (!device) throw new Error('No iPhone simulator is installed. Install an iOS runtime in Xcode Settings > Components.');
+if (device.state !== 'Booted') run('xcrun', ['simctl', 'boot', device.udid]);
+run('xcrun', ['simctl', 'bootstatus', device.udid, '-b']);
+run('xcodebuild', ['-project', 'ios/App/App.xcodeproj', '-scheme', 'App', '-configuration', 'Debug', '-sdk', 'iphonesimulator', '-destination', `platform=iOS Simulator,id=${device.udid}`, '-derivedDataPath', 'build-ios', 'CODE_SIGNING_ALLOWED=NO', 'build']);
+run('xcrun', ['simctl', 'install', device.udid, 'build-ios/Build/Products/Debug-iphonesimulator/App.app']);
+run('xcrun', ['simctl', 'launch', device.udid, 'com.signswipe.app']);
+run('open', ['-a', 'Simulator']);

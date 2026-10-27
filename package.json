@@ -1,0 +1,21 @@
+{
+  "name": "signswipe",
+  "version": "0.1.0",
+  "private": true,
+  "scripts": {
+    "ios:web": "node scripts/build-ios-web.mjs",
+    "ios:sync": "npm run ios:web && cap sync ios",
+    "ios:open": "cap open ios",
+    "ios:sim": "node scripts/run-ios-simulator.mjs"
+  },
+  "dependencies": {
+    "@capacitor/app": "^8.1.2",
+    "@capacitor/browser": "^8.0.5",
+    "@capacitor/core": "^8.0.0",
+    "@capacitor/ios": "^8.0.0"
+  },
+  "devDependencies": {
+    "@capacitor/cli": "^8.0.0",
+    "esbuild": "^0.28.2"
+  }
+}

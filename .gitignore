@@ -2,5 +2,11 @@
 .env.*
 !.env.example
 node_modules/
+dist-ios/
+build-ios/
+ios/App/App/public/
+ios/App/App/capacitor.config.json
+ios/App/App.xcodeproj/xcuserdata/
+*.xcuserstate
 assets/audio/*.tmp
 signswipe-audio-files.js.tmp

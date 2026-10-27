@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
   <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="theme-color" content="#17365d">
   <title>SignSwipe interactive prototype</title>
   <style>
@@ -310,7 +310,7 @@
       body { background: var(--paper); }
       .prototype-shell { display: block; padding: 0; }
       .side-note { display: none; }
-      .phone { width: 100%; height: 100vh; min-height: 760px; border: 0; border-radius: 0; box-shadow: none; }
+      .phone { width: 100%; height: 100dvh; min-height: 0; border: 0; border-radius: 0; box-shadow: none; }
       .phone::before { display: none; }
     }
     @media (prefers-reduced-motion: reduce) { *, *::before, *::after { scroll-behavior: auto !important; transition-duration: 1ms !important; animation-duration: 1ms !important; } }
@@ -451,6 +451,18 @@
     #visit-places-host .place-result { display: block; width: 100%; text-align: left; border: 1px solid #d8e0e9; background: white; border-radius: 14px; padding: 16px; margin: 12px 0; color: var(--ink); }
     #visit-places-host article { border: 1px solid #d8e0e9; border-radius: 14px; padding: 14px; margin-top: 12px; overflow-wrap: anywhere; }
     #visit-places-host a { color: #164da0; display: block; margin: 12px 0; }
+    html.native-app, html.native-app body { height: 100%; overflow: hidden; }
+    html.native-app .prototype-shell { height: var(--native-height, 100dvh); min-height: 0; padding: 0; display: block; }
+    html.native-app .side-note { display: none; }
+    html.native-app .phone { width: 100%; height: 100%; min-height: 0; border: 0; border-radius: 0; box-shadow: none; padding-top: env(safe-area-inset-top); padding-bottom: env(safe-area-inset-bottom); }
+    html.native-app .phone::before { display: none; }
+    html.native-app .screen { padding-top: 0; }
+    html.native-app .deck { min-height: 0; }
+    html.native-app .sign-card { height: 100%; }
+    html.native-app .ghost-card { height: calc(100% - 6px); }
+    html.native-app .card-photo { height: 61%; }
+    html.native-app .bottom-tabs { flex-shrink: 0; }
+    .profile-hero .progress-bar { display: none; }
   </style>
 </head>
 <body>
@@ -1107,7 +1119,7 @@
 
     $('#reminder-setting').addEventListener('click', () => { $('#sheet-backdrop').hidden = false; });
     $('#not-now').addEventListener('click', () => { $('#sheet-backdrop').hidden = true; announce('Reminder permission postponed.'); });
-    $('#allow-reminders').addEventListener('click', () => { $('#sheet-backdrop').hidden = true; $('#reminder-status').textContent = 'Daily at 7:00 PM'; showToast('Review reminders are on'); announce('Review reminders are on.'); });
+    $('#allow-reminders').disabled = true;
     $('#sheet-backdrop').addEventListener('click', (event) => { if (event.target === event.currentTarget) $('#sheet-backdrop').hidden = true; });
 
     const interfaceCopy = {
@@ -1191,6 +1203,8 @@
     $('#step-two').after(stepMarker);
     function selectLocale(locale) {
       selectedLocale = locale;
+      const searchExamples = {en:'GS25, 편의점, convenience store…','zh-CN':'GS25, 편의점, 便利店…',ja:'GS25, 편의점, コンビニ…','zh-TW':'GS25, 편의점, 便利商店…','zh-HK':'GS25, 편의점, 便利店…'};
+      $('#saved-query').placeholder = searchExamples[locale];
       try { localStorage.setItem('signswipe-locale', locale); } catch {}
       document.querySelectorAll('.en[data-source]').forEach(node => {
         node.lang = locale;
@@ -1200,6 +1214,7 @@
       document.querySelectorAll('[data-locale]').forEach(button => button.setAttribute('aria-pressed', String(button.dataset.locale === locale)));
       const setting = $('#language-setting');
       if (setting) bilingual(setting.querySelector('span:nth-child(2) > span'), '한국어 + ' + signSwipeLocales[locale].name, signSwipeLocales[locale].native);
+      window.dispatchEvent(new Event('signswipe:locale-change'));
     }
     for (const [locale, info] of Object.entries(signSwipeLocales)) {
       const button = document.createElement('button');
@@ -1268,5 +1283,6 @@
   <script src="signswipe-auth-config.js"></script>
   <script src="signswipe-auth.js"></script>
   <script src="signswipe-places.js"></script>
+  <script src="signswipe-settings.js"></script>
 </body>
 </html>

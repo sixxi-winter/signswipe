@@ -1,0 +1,8 @@
+{
+  "appId": "com.signswipe.app",
+  "appName": "SignSwipe",
+  "webDir": "dist-ios",
+  "ios": {
+    "contentInset": "never"
+  }
+}
